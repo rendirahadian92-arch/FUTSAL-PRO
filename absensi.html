@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi Premium - FutsalPro</title>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(34, 211, 238, 0.16), transparent 32%),
+                radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.16), transparent 32%),
+                #111827;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: rgba(31, 41, 55, 0.94);
+            border-bottom: 1px solid #374151;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(16px);
+        }
+
+        .topbar-inner,
+        .container {
+            max-width: 1320px;
+            margin: auto;
+            padding: 16px 20px;
+        }
+
+        .topbar-inner {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .brand-logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #0f172a;
+            border: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .brand-text h1 {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+
+        .brand-text p {
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        .brand-text small {
+            color: #93c5fd;
+            font-size: 12px;
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 2px;
+        }
+
+        .btn-blue { background: #2563eb; }
+        .btn-green { background: #059669; }
+        .btn-purple { background: #7c3aed; }
+        .btn-dark { background: #374151; }
+        .btn-red { background: #dc2626; }
+        .btn-yellow { background: #ca8a04; }
+        .btn-cyan { background: #0891b2; }
+
+        .status {
+            background: rgba(37, 99, 235, 0.15);
+            border: 1px solid rgba(37, 99, 235, 0.4);
+            color: #bfdbfe;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .status.success {
+            background: rgba(5, 150, 105, 0.15);
+            border-color: rgba(5, 150, 105, 0.45);
+            color: #bbf7d0;
+        }
+
+        .status.warning {
+            background: rgba(202, 138, 4, 0.18);
+            border-color: rgba(202, 138, 4, 0.45);
+            color: #fde68a;
+        }
+
+        .status.error {
+            background: rgba(220, 38, 38, 0.15);
+            border-color: rgba(220, 38, 38, 0.45);
+            color: #fecaca;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 18px;
+        }
+
+        .card {
+            background: rgba(31, 41, 55, 0.88);
+            border: 1px solid #374151;
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 18px;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 16px 45px rgba(0,0,0,0.25);
+        }
+
+        .card h3 {
+            margin-bottom: 12px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 10px;
+            border: 1px solid #374151;
+            background: #111827;
+            color: white;
+            outline: none;
+        }
+
+        textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .sum-box {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .sum-box span {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .sum-box strong {
+            display: block;
+            font-size: 26px;
+            margin-top: 8px;
+        }
+
+        .scanner-box {
+            background:
+                radial-gradient(circle at top left, rgba(34, 211, 238, 0.12), transparent 28%),
+                linear-gradient(135deg, #0f172a, #111827);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 14px;
+        }
+
+        #reader {
+            width: 100%;
+            overflow: hidden;
+            border-radius: 14px;
+        }
+
+        .scan-log {
+            margin-top: 12px;
+            display: grid;
+            gap: 8px;
+            max-height: 210px;
+            overflow: auto;
+        }
+
+        .scan-log-item {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .scan-log-item.success {
+            border-color: rgba(5, 150, 105, 0.45);
+            background: rgba(5, 150, 105, 0.12);
+            color: #bbf7d0;
+        }
+
+        .scan-log-item.warning {
+            border-color: rgba(202, 138, 4, 0.45);
+            background: rgba(202, 138, 4, 0.13);
+            color: #fde68a;
+        }
+
+        .scan-log-item.error {
+            border-color: rgba(220, 38, 38, 0.45);
+            background: rgba(220, 38, 38, 0.12);
+            color: #fecaca;
+        }
+
+        .table-wrap {
+            overflow: auto;
+            border: 1px solid #374151;
+            border-radius: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #374151;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: #111827;
+            color: #9ca3af;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr auto;
+            gap: 10px;
+            align-items: end;
+            margin-bottom: 14px;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .hadir { background: #059669; color: white; }
+        .izin { background: #ca8a04; color: white; }
+        .sakit { background: #2563eb; color: white; }
+        .alpa { background: #dc2626; color: white; }
+        .manual { background: #475569; color: white; }
+        .barcode { background: #7c3aed; color: white; }
+        .belum { background: #64748b; color: white; }
+
+        .print-head {
+            display: none;
+        }
+
+        @media (max-width: 1050px) {
+            .layout,
+            .filter-grid,
+            .grid,
+            .summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+
+            .topbar,
+            .no-print {
+                display: none !important;
+            }
+
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+
+            .card {
+                background: white;
+                border: 1px solid #ddd;
+                color: black;
+                break-inside: avoid;
+            }
+
+            .table-wrap {
+                border-color: #ddd;
+            }
+
+            th {
+                background: #eee;
+                color: #111;
+            }
+
+            td,
+            th {
+                color: #111;
+                border-bottom: 1px solid #ddd;
+            }
+
+            .sum-box {
+                background: white;
+                border: 1px solid #ddd;
+                color: black;
+            }
+
+            .print-head {
+                display: block;
+                text-align: center;
+                margin-bottom: 20px;
+            }
+
+            .pill {
+                color: white !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar no-print">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-logo" id="brandLogo">
+                    <span>⚽</span>
+                </div>
+                <div class="brand-text">
+                    <h1 id="brandTeamName">Absensi Premium</h1>
+                    <p id="brandSchoolName">Sekolah / Tim</p>
+                    <small id="brandCoachName">Memuat akun...</small>
+                </div>
+            </div>
+
+            <div>
+                <a href="dashboard.html" class="btn btn-dark">← Dashboard</a>
+                <a href="identitas.html" class="btn btn-purple">🏫 Identitas</a>
+                <a href="barcode.html" class="btn btn-cyan">🎫 Kartu Barcode</a>
+                <button class="btn btn-blue" onclick="loadAllData()">🔄 Muat</button>
+                <button class="btn btn-green" onclick="saveAttendance()">💾 Simpan</button>
+                <button class="btn btn-yellow" onclick="window.print()">🖨 Print</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="print-head">
+            <h2 id="printTitleTeam">REKAP ABSENSI FUTSAL</h2>
+            <p id="printTitleSchool"></p>
+        </div>
+
+        <div id="status" class="status">
+            Absensi siap. Data disimpan per sesi dan per atlet agar lebih aman untuk jangka panjang.
+        </div>
+
+        <div class="layout">
+            <div>
+                <section class="card">
+                    <h3>📅 Sesi Absensi</h3>
+
+                    <div class="grid">
+                        <div>
+                            <label>Tanggal Latihan</label>
+                            <input type="date" id="tanggal">
+                        </div>
+
+                        <div>
+                            <label>Judul Sesi</label>
+                            <input type="text" id="judul" value="Latihan Futsal">
+                        </div>
+                    </div>
+
+                    <div class="grid" style="margin-top:12px;">
+                        <div>
+                            <label>Filter Kategori</label>
+                            <select id="kategoriFilter" onchange="renderManualTable()">
+                                <option value="semua">Semua</option>
+                                <option value="junior">Junior</option>
+                                <option value="senior">Senior</option>
+                                <option value="-">Tanpa Kategori</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Cari Atlet</label>
+                            <input type="text" id="searchPlayer" placeholder="Nama / kelas / posisi..." oninput="renderManualTable()">
+                        </div>
+                    </div>
+
+                    <div style="margin-top:12px;">
+                        <label>Catatan Sesi</label>
+                        <textarea id="catatan" placeholder="Contoh: latihan passing, game internal, evaluasi disiplin..."></textarea>
+                    </div>
+
+                    <div style="margin-top:12px;">
+                        <button class="btn btn-green" onclick="setAllStatus('Hadir')">Semua Hadir</button>
+                        <button class="btn btn-yellow" onclick="setAllStatus('Izin')">Semua Izin</button>
+                        <button class="btn btn-blue" onclick="setAllStatus('Sakit')">Semua Sakit</button>
+                        <button class="btn btn-red" onclick="setAllStatus('Alpa')">Semua Alpa</button>
+                        <button class="btn btn-dark" onclick="loadAttendanceBySession()">Muat Sesi</button>
+                    </div>
+
+                    <div class="summary">
+                        <div class="sum-box">
+                            <span>Hadir</span>
+                            <strong id="sumHadir">0</strong>
+                        </div>
+
+                        <div class="sum-box">
+                            <span>Izin</span>
+                            <strong id="sumIzin">0</strong>
+                        </div>
+
+                        <div class="sum-box">
+                            <span>Sakit</span>
+                            <strong id="sumSakit">0</strong>
+                        </div>
+
+                        <div class="sum-box">
+                            <span>Alpa</span>
+                            <strong id="sumAlpa">0</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <h3>📷 Scan Barcode Absensi</h3>
+
+                    <div class="scanner-box">
+                        <div id="reader"></div>
+
+                        <div style="margin-top:12px;">
+                            <button class="btn btn-green" onclick="startScanner()">▶ Mulai Scan</button>
+                            <button class="btn btn-red" onclick="stopScanner()">⏹ Stop Scan</button>
+                        </div>
+
+                        <div class="scan-log" id="scanLog">
+                            <div class="scan-log-item">Belum ada hasil scan.</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div>
+                <section class="card">
+                    <div class="section-title">
+                        <h3>📝 Absensi Sesi Aktif</h3>
+                        <small style="color:#94a3b8;">Barcode hanya bisa 1 kali per atlet untuk tanggal/sesi yang sama.</small>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nama</th>
+                                    <th>Kelas</th>
+                                    <th>Kategori</th>
+                                    <th>Posisi</th>
+                                    <th>Status</th>
+                                    <th>Metode</th>
+                                </tr>
+                            </thead>
+                            <tbody id="manualTbody">
+                                <tr>
+                                    <td colspan="6">Memuat atlet...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="section-title">
+                        <h3>📊 Rekap Absensi</h3>
+                        <small style="color:#94a3b8;">Bulanan, triwulan, semester, dan tahunan.</small>
+                    </div>
+
+                    <div class="filter-grid no-print">
+                        <div>
+                            <label>Cari Rekap</label>
+                            <input type="text" id="rekapSearch" placeholder="Nama / kelas / judul sesi..." oninput="renderRekap()">
+                        </div>
+
+                        <div>
+                            <label>Tahun</label>
+                            <select id="tahunFilter" onchange="renderRekap()">
+                                <option value="semua">Semua Tahun</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Jenis Rekap</label>
+                            <select id="rekapMode" onchange="renderRekap()">
+                                <option value="detail">Detail Sesi</option>
+                                <option value="bulanan">Bulanan</option>
+                                <option value="triwulan">Triwulan / 3 Bulan</option>
+                                <option value="semester">Semester / 6 Bulan</option>
+                                <option value="tahunan">Tahunan</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Periode</label>
+                            <select id="periodeFilter" onchange="renderRekap()">
+                                <option value="semua">Semua Periode</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Status Fokus</label>
+                            <select id="statusFilter" onchange="renderRekap()">
+                                <option value="semua">Semua</option>
+                                <option value="Hadir">Hadir</option>
+                                <option value="Izin">Izin</option>
+                                <option value="Sakit">Sakit</option>
+                                <option value="Alpa">Alpa</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-dark" onclick="resetRekapFilter()">Reset</button>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table id="detailSessionTable">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Judul</th>
+                                    <th>Catatan</th>
+                                    <th>Hadir</th>
+                                    <th>Izin</th>
+                                    <th>Sakit</th>
+                                    <th>Alpa</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detailSessionBody">
+                                <tr>
+                                    <td colspan="8">Memuat data...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table id="rekapPeriodTable" style="display:none;">
+                            <thead>
+                                <tr>
+                                    <th>Periode</th>
+                                    <th>Nama</th>
+                                    <th>Kelas</th>
+                                    <th>Kategori</th>
+                                    <th>Total Sesi</th>
+                                    <th>Hadir</th>
+                                    <th>Izin</th>
+                                    <th>Sakit</th>
+                                    <th>Alpa</th>
+                                    <th>% Hadir</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rekapPeriodBody">
+                                <tr>
+                                    <td colspan="10">Memuat rekap...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="no-print" style="margin-top:12px;">
+                        <button class="btn btn-green" onclick="exportDetailCSV()">⬇ CSV Detail</button>
+                        <button class="btn btn-purple" onclick="exportRekapCSV()">⬇ CSV Rekap</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBcWiRPmz3T8dNZVNlZC6vOB0jmVFT2Aew",
+            authDomain: "futsal-taktik-rendirahadian.firebaseapp.com",
+            projectId: "futsal-taktik-rendirahadian",
+            storageBucket: "futsal-taktik-rendirahadian.firebasestorage.app",
+            messagingSenderId: "227357676622",
+            appId: "1:227357676622:web:83c11065c2f0521f269f1f"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        let currentUser = null;
+
+        let identity = {
+            teamName: "",
+            schoolName: "",
+            academicYear: "",
+            coachName: "",
+            locationText: "",
+            tagline: "",
+            logoDataUrl: "",
+            logoUrl: ""
+        };
+
+        let players = [];
+        let records = {};
+        let recordMethods = {};
+        let recordScanTimes = {};
+
+        let attendanceHistory = [];
+        let rekapPeriodData = [];
+
+        let html5Qr = null;
+        let scannerRunning = false;
+
+        let lastScannedText = "";
+        let lastScannedTime = 0;
+        let duplicateNoticeTimes = {};
+        let scanLogs = [];
+
+        function el(id) {
+            return document.getElementById(id);
+        }
+
+        function clean(v) {
+            return String(v || "").trim();
+        }
+
+        function limitText(v, max) {
+            return clean(v).slice(0, max);
+        }
+
+        function esc(v) {
+            return String(v ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function today() {
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function setStatus(text, type = "info") {
+            const box = el("status");
+            box.className = "status " + type;
+            box.innerText = text;
+        }
+
+        function normalizeKategori(value) {
+            const v = String(value || "").toLowerCase();
+
+            if (v === "junior") return "junior";
+            if (v === "senior") return "senior";
+
+            return "-";
+        }
+
+        function normalizePosisi(value) {
+            const v = String(value || "-");
+
+            if (v === "Anchor") return "Anchor";
+            if (v === "Flank") return "Flank";
+            if (v === "Pivot") return "Pivot";
+            if (v === "Kiper") return "Kiper";
+
+            return "-";
+        }
+
+        function safeDocId(value) {
+            return String(value || "")
+                .toLowerCase()
+                .replace(/[^a-z0-9_\-]/g, "_")
+                .replace(/_+/g, "_")
+                .slice(0, 120);
+        }
+
+        function attendanceDocId() {
+            const tanggal = el("tanggal").value || today();
+            const judul = safeDocId(el("judul").value || "Latihan Futsal");
+
+            return tanggal + "__" + judul;
+        }
+
+        function sessionRef() {
+            return db
+                .collection("users")
+                .doc(currentUser.uid)
+                .collection("attendance_sessions")
+                .doc(attendanceDocId());
+        }
+
+        function recordRef(playerId) {
+            return sessionRef().collection("records").doc(playerId);
+        }
+
+        function getYear(tanggal) {
+            return String(tanggal || "").slice(0, 4);
+        }
+
+        function getMonth(tanggal) {
+            return Number(String(tanggal || "").slice(5, 7)) || 0;
+        }
+
+        function getBulananLabel(tanggal) {
+            const year = getYear(tanggal);
+            const month = getMonth(tanggal);
+            const namaBulan = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+            return year + " - " + (namaBulan[month] || "Tanpa Bulan");
+        }
+
+        function getTriwulanLabel(tanggal) {
+            const year = getYear(tanggal);
+            const month = getMonth(tanggal);
+
+            if (month >= 1 && month <= 3) return year + " - TW 1 (Jan-Mar)";
+            if (month >= 4 && month <= 6) return year + " - TW 2 (Apr-Jun)";
+            if (month >= 7 && month <= 9) return year + " - TW 3 (Jul-Sep)";
+            if (month >= 10 && month <= 12) return year + " - TW 4 (Okt-Des)";
+
+            return year + " - Tanpa Periode";
+        }
+
+        function getSemesterLabel(tanggal) {
+            const year = getYear(tanggal);
+            const month = getMonth(tanggal);
+
+            if (month >= 1 && month <= 6) return year + " - Semester 1 (Jan-Jun)";
+            if (month >= 7 && month <= 12) return year + " - Semester 2 (Jul-Des)";
+
+            return year + " - Tanpa Semester";
+        }
+
+        function getTahunanLabel(tanggal) {
+            return getYear(tanggal) || "Tanpa Tahun";
+        }
+
+        function getPeriodeLabel(tanggal, mode) {
+            if (mode === "bulanan") return getBulananLabel(tanggal);
+            if (mode === "triwulan") return getTriwulanLabel(tanggal);
+            if (mode === "semester") return getSemesterLabel(tanggal);
+            if (mode === "tahunan") return getTahunanLabel(tanggal);
+
+            return tanggal || "-";
+        }
+
+        function debounce(fn, delay) {
+            let timer = null;
+
+            return function() {
+                clearTimeout(timer);
+                timer = setTimeout(fn, delay);
+            };
+        }
+
+        auth.onAuthStateChanged(async function(user) {
+            if (!user) {
+                location.href = "index.html";
+                return;
+            }
+
+            currentUser = user;
+            el("tanggal").value = today();
+
+            el("tanggal").addEventListener("change", loadAttendanceBySessionSilent);
+            el("judul").addEventListener("input", debounce(loadAttendanceBySessionSilent, 700));
+
+            await loadAllData();
+        });
+
+        async function audit(action, entity, id, detail) {
+            try {
+                await db.collection("users").doc(currentUser.uid).collection("audit_logs").add({
+                    action: action,
+                    entity: entity,
+                    entityId: id || "-",
+                    detail: detail || "-",
+                    actorEmail: currentUser.email || "-",
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    createdAtLocal: new Date().toISOString()
+                });
+            } catch (error) {
+                console.warn("Audit gagal:", error);
+            }
+        }
+
+        async function loadAllData() {
+            try {
+                await loadIdentity();
+                await loadPlayers();
+                await loadAttendanceBySessionSilent();
+                await loadAttendanceHistory();
+
+                renderManualTable();
+                renderRekap();
+
+                setStatus("✅ Data absensi dimuat. Scan barcode hanya dihitung 1 kali per atlet untuk tanggal/sesi yang sama.", "success");
+            } catch (error) {
+                console.error(error);
+                setStatus("❌ Gagal memuat absensi: " + error.message, "error");
+            }
+        }
+
+        async function loadIdentity() {
+            try {
+                const localRaw = localStorage.getItem("futsalpro_identity_" + currentUser.uid);
+
+                if (localRaw) {
+                    identity = { ...identity, ...JSON.parse(localRaw) };
+                }
+
+                const doc = await db
+                    .collection("users")
+                    .doc(currentUser.uid)
+                    .collection("settings")
+                    .doc("profile")
+                    .get();
+
+                if (doc.exists) {
+                    identity = { ...identity, ...doc.data() };
+                    localStorage.setItem("futsalpro_identity_" + currentUser.uid, JSON.stringify(identity));
+                }
+
+                renderBrand();
+            } catch (error) {
+                console.warn("Identitas gagal dimuat:", error);
+                renderBrand();
+            }
+        }
+
+        function renderBrand() {
+            const logo = identity.logoDataUrl || identity.logoUrl || "";
+            const academicYear = identity.academicYear ? " • Tahun " + identity.academicYear : "";
+
+            el("brandTeamName").innerText = identity.teamName || "Absensi Premium";
+            el("brandSchoolName").innerText = (identity.schoolName || "Sekolah / Tim") + academicYear;
+            el("brandCoachName").innerText = (identity.coachName || currentUser.email || "Pelatih") + (identity.locationText ? " • " + identity.locationText : "");
+
+            el("printTitleTeam").innerText = (identity.teamName || "REKAP ABSENSI FUTSAL").toUpperCase();
+            el("printTitleSchool").innerText = (identity.schoolName || "") + academicYear + (identity.locationText ? " • " + identity.locationText : "");
+
+            if (logo) {
+                el("brandLogo").innerHTML = '<img src="' + logo + '" alt="Logo">';
+            } else {
+                el("brandLogo").innerHTML = "<span>⚽</span>";
+            }
+        }
+
+        async function loadPlayers() {
+            const snap = await db
+                .collection("users")
+                .doc(currentUser.uid)
+                .collection("players")
+                .orderBy("nama", "asc")
+                .limit(5000)
+                .get();
+
+            players = [];
+            records = {};
+            recordMethods = {};
+            recordScanTimes = {};
+
+            snap.forEach(doc => {
+                const d = doc.data();
+
+                if (d && d.nama) {
+                    const player = {
+                        id: d.id || doc.id,
+                        nama: limitText(d.nama, 150),
+                        kelas: limitText(d.kelas || "-", 50),
+                        jenjang: limitText(d.jenjang || "-", 50),
+                        kategori: normalizeKategori(d.kategori),
+                        posisi: normalizePosisi(d.posisi),
+                        nomor: limitText(d.nomor || "", 30)
+                    };
+
+                    players.push(player);
+
+                    records[player.id] = "Alpa";
+                    recordMethods[player.id] = "-";
+                    recordScanTimes[player.id] = "";
+                }
+            });
+        }
+
+        function resetLocalRecords() {
+            players.forEach(p => {
+                records[p.id] = "Alpa";
+                recordMethods[p.id] = "-";
+                recordScanTimes[p.id] = "";
+            });
+        }
+
+        async function loadAttendanceBySessionSilent() {
+            if (!currentUser || !players.length) {
+                renderManualTable();
+                return;
+            }
+
+            resetLocalRecords();
+
+            try {
+                const doc = await sessionRef().get();
+
+                if (doc.exists) {
+                    const data = doc.data();
+                    el("catatan").value = data.catatan || "";
+                } else {
+                    el("catatan").value = "";
+                }
+
+                const recSnap = await sessionRef().collection("records").limit(5000).get();
+
+                recSnap.forEach(doc => {
+                    const r = doc.data();
+
+                    if (!r || !r.playerId) return;
+
+                    records[r.playerId] = r.status || "Alpa";
+                    recordMethods[r.playerId] = r.metode || "manual";
+                    recordScanTimes[r.playerId] = r.scanAtLocal || "";
+                });
+
+                renderManualTable();
+            } catch (error) {
+                console.warn("Gagal muat sesi:", error);
+            }
+        }
+
+        async function loadAttendanceBySession() {
+            await loadAttendanceBySessionSilent();
+            alert("✅ Data sesi dimuat.");
+            setStatus("✅ Data sesi berhasil dimuat.", "success");
+        }
+
+        function getVisiblePlayers() {
+            const q = clean(el("searchPlayer").value).toLowerCase();
+            const kategori = el("kategoriFilter").value;
+
+            return players.filter(p => {
+                const text = [p.nama, p.kelas, p.jenjang, p.kategori, p.posisi, p.nomor].join(" ").toLowerCase();
+
+                if (q && !text.includes(q)) return false;
+                if (kategori !== "semua" && p.kategori !== kategori) return false;
+
+                return true;
+            });
+        }
+
+        function metodeBadge(playerId) {
+            if (recordMethods[playerId] === "barcode" || recordScanTimes[playerId]) {
+                return '<span class="pill barcode">Barcode</span>';
+            }
+
+            if (recordMethods[playerId] === "manual") {
+                return '<span class="pill manual">Manual</span>';
+            }
+
+            return '<span class="pill belum">Belum Scan</span>';
+        }
+
+        function renderManualTable() {
+            const tbody = el("manualTbody");
+            const list = getVisiblePlayers();
+
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="6">Belum ada atlet. Tambahkan atlet di menu ATLET terlebih dahulu.</td></tr>';
+                renderSessionSummary();
+                return;
+            }
+
+            tbody.innerHTML = list.map(p => `
+                <tr>
+                    <td><b>${esc(p.nama)}</b></td>
+                    <td>${esc(p.kelas)}</td>
+                    <td>${esc(p.kategori)}</td>
+                    <td>${esc(p.posisi)}</td>
+                    <td>
+                        <select onchange="setManualStatus('${p.id}', this.value)">
+                            <option value="Hadir" ${records[p.id] === "Hadir" ? "selected" : ""}>Hadir</option>
+                            <option value="Izin" ${records[p.id] === "Izin" ? "selected" : ""}>Izin</option>
+                            <option value="Sakit" ${records[p.id] === "Sakit" ? "selected" : ""}>Sakit</option>
+                            <option value="Alpa" ${records[p.id] === "Alpa" ? "selected" : ""}>Alpa</option>
+                        </select>
+                    </td>
+                    <td>${metodeBadge(p.id)}</td>
+                </tr>
+            `).join("");
+
+            renderSessionSummary();
+        }
+
+        function setManualStatus(playerId, status) {
+            records[playerId] = status;
+
+            if (recordMethods[playerId] !== "barcode") {
+                recordMethods[playerId] = "manual";
+            }
+
+            renderManualTable();
+        }
+
+        function renderSessionSummary() {
+            const values = Object.values(records);
+
+            el("sumHadir").innerText = values.filter(v => v === "Hadir").length;
+            el("sumIzin").innerText = values.filter(v => v === "Izin").length;
+            el("sumSakit").innerText = values.filter(v => v === "Sakit").length;
+            el("sumAlpa").innerText = values.filter(v => v === "Alpa").length;
+        }
+
+        function setAllStatus(status) {
+            players.forEach(p => {
+                records[p.id] = status;
+
+                if (recordMethods[p.id] !== "barcode") {
+                    recordMethods[p.id] = "manual";
+                }
+            });
+
+            renderManualTable();
+        }
+
+        function buildSessionData() {
+            const totalHadir = Object.values(records).filter(x => x === "Hadir").length;
+            const totalIzin = Object.values(records).filter(x => x === "Izin").length;
+            const totalSakit = Object.values(records).filter(x => x === "Sakit").length;
+            const totalAlpa = Object.values(records).filter(x => x === "Alpa").length;
+
+            return {
+                id: attendanceDocId(),
+                tanggal: el("tanggal").value || today(),
+                judul: limitText(el("judul").value || "Latihan Futsal", 120),
+                catatan: limitText(el("catatan").value || "", 3000),
+                totalHadir: totalHadir,
+                totalIzin: totalIzin,
+                totalSakit: totalSakit,
+                totalAlpa: totalAlpa,
+                totalRecords: players.length,
+                updatedAtLocal: new Date().toISOString(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+        }
+
+        function buildRecordData(player) {
+            return {
+                playerId: player.id,
+                nama: limitText(player.nama, 150),
+                kelas: limitText(player.kelas || "-", 50),
+                kategori: normalizeKategori(player.kategori),
+                posisi: normalizePosisi(player.posisi),
+                status: records[player.id] || "Alpa",
+                metode: recordMethods[player.id] || "manual",
+                scanAtLocal: recordScanTimes[player.id] || "",
+                updatedAtLocal: new Date().toISOString(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+        }
+
+        async function commitBatches(batches) {
+            for (const batch of batches) {
+                await batch.commit();
+            }
+        }
+
+        async function saveAttendance() {
+            if (!players.length) {
+                alert("Belum ada atlet.");
+                return;
+            }
+
+            try {
+                setStatus("Menyimpan absensi...", "info");
+
+                const sessionData = buildSessionData();
+                const ref = sessionRef();
+                const old = await ref.get();
+
+                if (!old.exists) {
+                    sessionData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                }
+
+                const batches = [];
+                let batch = db.batch();
+                let count = 0;
+
+                batch.set(ref, sessionData, { merge: true });
+                count++;
+
+                for (const player of players) {
+                    if (count >= 450) {
+                        batches.push(batch);
+                        batch = db.batch();
+                        count = 0;
+                    }
+
+                    const data = buildRecordData(player);
+                    batch.set(ref.collection("records").doc(player.id), data, { merge: true });
+                    count++;
+                }
+
+                if (count > 0) {
+                    batches.push(batch);
+                }
+
+                await commitBatches(batches);
+
+                await audit(
+                    "SAVE_ATTENDANCE",
+                    "attendance_sessions",
+                    sessionData.id,
+                    "Menyimpan absensi sesi " + sessionData.judul + " tanggal " + sessionData.tanggal
+                );
+
+                alert("✅ Absensi berhasil disimpan.");
+                await loadAttendanceHistory();
+                renderRekap();
+                setStatus("✅ Absensi tersimpan: " + sessionData.judul + " - " + sessionData.tanggal, "success");
+            } catch (error) {
+                console.error(error);
+                alert("Gagal simpan absensi: " + error.message);
+                setStatus("❌ Gagal simpan absensi: " + error.message, "error");
+            }
+        }
+
+        async function recalculateSessionTotals() {
+            const snap = await sessionRef().collection("records").limit(5000).get();
+
+            let hadir = 0;
+            let izin = 0;
+            let sakit = 0;
+            let alpa = 0;
+            let total = 0;
+
+            snap.forEach(doc => {
+                const r = doc.data();
+                total++;
+
+                if (r.status === "Hadir") hadir++;
+                else if (r.status === "Izin") izin++;
+                else if (r.status === "Sakit") sakit++;
+                else alpa++;
+            });
+
+            await sessionRef().set({
+                totalHadir: hadir,
+                totalIzin: izin,
+                totalSakit: sakit,
+                totalAlpa: alpa,
+                totalRecords: total,
+                updatedAtLocal: new Date().toISOString(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+        }
+
+        function parseCardCode(text) {
+            const parts = String(text || "").split("|");
+
+            if (parts.length < 4) return null;
+
+            return {
+                app: parts[0],
+                uid: parts[1],
+                playerId: parts[2],
+                nama: parts.slice(3).join("|")
+            };
+        }
+
+        function addScanLog(message, type = "info") {
+            scanLogs.unshift({
+                message: message,
+                type: type
+            });
+
+            scanLogs = scanLogs.slice(0, 10);
+
+            el("scanLog").innerHTML = scanLogs.map(item => `
+                <div class="scan-log-item ${item.type}">${item.message}</div>
+            `).join("");
+        }
+
+        function notifyDuplicateScan(player) {
+            const key = attendanceDocId() + "__" + player.id;
+            const now = Date.now();
+            const last = duplicateNoticeTimes[key] || 0;
+
+            if (now - last < 2500) return;
+
+            duplicateNoticeTimes[key] = now;
+
+            const message = "⚠️ " + player.nama + " sudah scan barcode untuk sesi ini. Scan kedua tidak dihitung.";
+
+            setStatus(message, "warning");
+            addScanLog(message, "warning");
+
+            if (navigator.vibrate) {
+                navigator.vibrate([120, 80, 120]);
+            }
+        }
+
+        async function handleScan(decodedText) {
+            const now = Date.now();
+
+            if (decodedText === lastScannedText && now - lastScannedTime < 900) {
+                return;
+            }
+
+            lastScannedText = decodedText;
+            lastScannedTime = now;
+
+            const parsed = parseCardCode(decodedText);
+
+            if (!parsed || parsed.app !== "FP") {
+                addScanLog("❌ Barcode tidak dikenali.", "error");
+                setStatus("❌ Barcode tidak dikenali.", "error");
+                return;
+            }
+
+            if (parsed.uid !== currentUser.uid) {
+                addScanLog("❌ Barcode bukan milik akun ini.", "error");
+                setStatus("❌ Barcode bukan milik akun ini.", "error");
+                return;
+            }
+
+            const player = players.find(p => p.id === parsed.playerId);
+
+            if (!player) {
+                addScanLog("❌ Atlet tidak ditemukan untuk barcode ini.", "error");
+                setStatus("❌ Atlet tidak ditemukan di akun ini.", "error");
+                return;
+            }
+
+            try {
+                const refSession = sessionRef();
+                const refRecord = recordRef(player.id);
+                const sessionData = buildSessionData();
+
+                await db.runTransaction(async transaction => {
+                    const recordDoc = await transaction.get(refRecord);
+
+                    if (recordDoc.exists) {
+                        const oldData = recordDoc.data();
+
+                        if (oldData.metode === "barcode" || oldData.scanAtLocal) {
+                            throw new Error("DUPLICATE_SCAN");
+                        }
+                    }
+
+                    const recordData = {
+                        playerId: player.id,
+                        nama: limitText(player.nama, 150),
+                        kelas: limitText(player.kelas || "-", 50),
+                        kategori: normalizeKategori(player.kategori),
+                        posisi: normalizePosisi(player.posisi),
+                        status: "Hadir",
+                        metode: "barcode",
+                        scanAtLocal: new Date().toISOString(),
+                        scanAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        updatedAtLocal: new Date().toISOString(),
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    };
+
+                    if (!recordDoc.exists) {
+                        recordData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    }
+
+                    transaction.set(refSession, sessionData, { merge: true });
+                    transaction.set(refRecord, recordData, { merge: true });
+                });
+
+                records[player.id] = "Hadir";
+                recordMethods[player.id] = "barcode";
+                recordScanTimes[player.id] = new Date().toISOString();
+
+                renderManualTable();
+                await recalculateSessionTotals();
+
+                const logText = "✅ " + esc(player.nama) + " (" + esc(player.kelas) + ") berhasil scan dan ditandai HADIR • " + new Date().toLocaleTimeString("id-ID");
+
+                addScanLog(logText, "success");
+                setStatus("✅ Barcode terbaca: " + player.nama + " ditandai HADIR.", "success");
+
+                if (navigator.vibrate) {
+                    navigator.vibrate(120);
+                }
+            } catch (error) {
+                if (error.message === "DUPLICATE_SCAN") {
+                    notifyDuplicateScan(player);
+                    return;
+                }
+
+                console.error(error);
+                setStatus("❌ Gagal menyimpan scan barcode: " + error.message, "error");
+                addScanLog("❌ Gagal menyimpan scan barcode.", "error");
+            }
+        }
+
+        async function startScanner() {
+            if (scannerRunning) return;
+
+            try {
+                let config = {};
+
+                if (typeof Html5QrcodeSupportedFormats !== "undefined") {
+                    config = {
+                        formatsToSupport: [
+                            Html5QrcodeSupportedFormats.CODE_128,
+                            Html5QrcodeSupportedFormats.QR_CODE
+                        ]
+                    };
+                }
+
+                html5Qr = new Html5Qrcode("reader", config);
+
+                await html5Qr.start(
+                    { facingMode: "environment" },
+                    {
+                        fps: 10,
+                        qrbox: { width: 280, height: 140 }
+                    },
+                    handleScan,
+                    function(errorMessage) {}
+                );
+
+                scannerRunning = true;
+                setStatus("📷 Scanner aktif. Arahkan kamera HP admin / pelatih ke barcode kartu siswa.", "info");
+            } catch (error) {
+                alert("Gagal membuka kamera: " + error.message);
+                setStatus("❌ Gagal membuka kamera: " + error.message, "error");
+            }
+        }
+
+        async function stopScanner() {
+            if (!scannerRunning || !html5Qr) return;
+
+            try {
+                await html5Qr.stop();
+                await html5Qr.clear();
+            } catch (error) {
+                console.warn(error);
+            }
+
+            scannerRunning = false;
+            html5Qr = null;
+            el("reader").innerHTML = "";
+            setStatus("Scanner dihentikan.", "info");
+        }
+
+        async function loadAttendanceHistory() {
+            const snap = await db
+                .collection("users")
+                .doc(currentUser.uid)
+                .collection("attendance_sessions")
+                .orderBy("tanggal", "desc")
+                .limit(500)
+                .get();
+
+            attendanceHistory = [];
+
+            for (const doc of snap.docs) {
+                const session = doc.data();
+
+                if (!session || !session.tanggal) continue;
+
+                const recSnap = await doc.ref.collection("records").limit(5000).get();
+                const recs = [];
+
+                recSnap.forEach(rdoc => {
+                    recs.push(rdoc.data());
+                });
+
+                attendanceHistory.push({
+                    ...session,
+                    records: recs
+                });
+            }
+
+            isiTahunFilter();
+        }
+
+        function isiTahunFilter() {
+            const select = el("tahunFilter");
+            const old = select.value || "semua";
+            const years = [...new Set(attendanceHistory.map(x => getYear(x.tanggal)).filter(Boolean))].sort().reverse();
+
+            select.innerHTML = '<option value="semua">Semua Tahun</option>' + years.map(y => `<option value="${y}">${y}</option>`).join("");
+
+            if (years.includes(old)) {
+                select.value = old;
+            }
+        }
+
+        function isiPeriodeFilter() {
+            const mode = el("rekapMode").value;
+            const tahun = el("tahunFilter").value;
+            const select = el("periodeFilter");
+            const old = select.value || "semua";
+
+            if (mode === "detail") {
+                select.innerHTML = '<option value="semua">Semua Periode</option>';
+                return;
+            }
+
+            let list = attendanceHistory.filter(x => tahun === "semua" || getYear(x.tanggal) === tahun);
+            const periods = [...new Set(list.map(x => getPeriodeLabel(x.tanggal, mode)))].sort();
+
+            select.innerHTML = '<option value="semua">Semua Periode</option>' + periods.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+
+            if (periods.includes(old)) {
+                select.value = old;
+            }
+        }
+
+        function getFilteredSessions() {
+            const q = clean(el("rekapSearch").value).toLowerCase();
+            const tahun = el("tahunFilter").value;
+            const mode = el("rekapMode").value;
+            const periode = el("periodeFilter").value;
+
+            return attendanceHistory.filter(x => {
+                const text = [x.judul, x.catatan, x.tanggal].join(" ").toLowerCase();
+
+                if (q && !text.includes(q) && !(x.records || []).some(r => [r.nama, r.kelas, r.kategori].join(" ").toLowerCase().includes(q))) return false;
+                if (tahun !== "semua" && getYear(x.tanggal) !== tahun) return false;
+                if (mode !== "detail" && periode !== "semua" && getPeriodeLabel(x.tanggal, mode) !== periode) return false;
+
+                return true;
+            });
+        }
+
+        function buildRekapPeriodData(data, mode) {
+            if (mode === "detail") return [];
+
+            const focusStatus = el("statusFilter").value;
+            const q = clean(el("rekapSearch").value).toLowerCase();
+            const map = {};
+
+            data.forEach(session => {
+                const periode = getPeriodeLabel(session.tanggal, mode);
+
+                (session.records || []).forEach(r => {
+                    const key = periode + "__" + (r.playerId || r.nama);
+
+                    if (!map[key]) {
+                        map[key] = {
+                            periode: periode,
+                            playerId: r.playerId || "-",
+                            nama: r.nama || "-",
+                            kelas: r.kelas || "-",
+                            kategori: r.kategori || "-",
+                            totalSesi: 0,
+                            hadir: 0,
+                            izin: 0,
+                            sakit: 0,
+                            alpa: 0
+                        };
+                    }
+
+                    map[key].totalSesi += 1;
+
+                    if (r.status === "Hadir") map[key].hadir += 1;
+                    if (r.status === "Izin") map[key].izin += 1;
+                    if (r.status === "Sakit") map[key].sakit += 1;
+                    if (r.status === "Alpa") map[key].alpa += 1;
+                });
+            });
+
+            let list = Object.values(map).map(item => {
+                item.persenHadir = item.totalSesi ? Math.round((item.hadir / item.totalSesi) * 100) : 0;
+                return item;
+            });
+
+            if (q) {
+                list = list.filter(x => [x.nama, x.kelas, x.kategori, x.periode].join(" ").toLowerCase().includes(q));
+            }
+
+            if (focusStatus !== "semua") {
+                list = list.filter(x => {
+                    if (focusStatus === "Hadir") return x.hadir > 0;
+                    if (focusStatus === "Izin") return x.izin > 0;
+                    if (focusStatus === "Sakit") return x.sakit > 0;
+                    if (focusStatus === "Alpa") return x.alpa > 0;
+                    return true;
+                });
+            }
+
+            return list.sort((a, b) => {
+                const p = String(a.periode).localeCompare(String(b.periode));
+                if (p !== 0) return p;
+                return String(a.nama).localeCompare(String(b.nama));
+            });
+        }
+
+        function renderRekap() {
+            isiPeriodeFilter();
+
+            const mode = el("rekapMode").value;
+            const sessions = getFilteredSessions();
+
+            rekapPeriodData = buildRekapPeriodData(sessions, mode);
+
+            if (mode === "detail") {
+                renderDetailSessions(sessions);
+            } else {
+                renderPeriodRekap(rekapPeriodData);
+            }
+        }
+
+        function renderDetailSessions(sessions) {
+            el("detailSessionTable").style.display = "table";
+            el("rekapPeriodTable").style.display = "none";
+
+            if (!sessions.length) {
+                el("detailSessionBody").innerHTML = '<tr><td colspan="8">Belum ada data sesi.</td></tr>';
+                return;
+            }
+
+            el("detailSessionBody").innerHTML = sessions.map(s => `
+                <tr>
+                    <td>${esc(s.tanggal)}</td>
+                    <td><b>${esc(s.judul || "-")}</b></td>
+                    <td>${esc(s.catatan || "-")}</td>
+                    <td>${s.totalHadir || 0}</td>
+                    <td>${s.totalIzin || 0}</td>
+                    <td>${s.totalSakit || 0}</td>
+                    <td>${s.totalAlpa || 0}</td>
+                    <td>${s.totalRecords || (s.records || []).length}</td>
+                </tr>
+            `).join("");
+        }
+
+        function renderPeriodRekap(list) {
+            el("detailSessionTable").style.display = "none";
+            el("rekapPeriodTable").style.display = "table";
+
+            if (!list.length) {
+                el("rekapPeriodBody").innerHTML = '<tr><td colspan="10">Belum ada data rekap.</td></tr>';
+                return;
+            }
+
+            el("rekapPeriodBody").innerHTML = list.map(x => `
+                <tr>
+                    <td>${esc(x.periode)}</td>
+                    <td><b>${esc(x.nama)}</b></td>
+                    <td>${esc(x.kelas)}</td>
+                    <td>${esc(x.kategori)}</td>
+                    <td>${x.totalSesi}</td>
+                    <td><span class="pill hadir">${x.hadir}</span></td>
+                    <td><span class="pill izin">${x.izin}</span></td>
+                    <td><span class="pill sakit">${x.sakit}</span></td>
+                    <td><span class="pill alpa">${x.alpa}</span></td>
+                    <td><b>${x.persenHadir}%</b></td>
+                </tr>
+            `).join("");
+        }
+
+        function resetRekapFilter() {
+            el("rekapSearch").value = "";
+            el("tahunFilter").value = "semua";
+            el("rekapMode").value = "detail";
+            el("periodeFilter").value = "semua";
+            el("statusFilter").value = "semua";
+            renderRekap();
+        }
+
+        function csv(v) {
+            return '"' + String(v ?? "").replace(/"/g, '""') + '"';
+        }
+
+        async function exportDetailCSV() {
+            const sessions = getFilteredSessions();
+
+            if (!sessions.length) {
+                alert("Tidak ada data detail.");
+                return;
+            }
+
+            const head = ["Tanggal", "Judul", "Catatan", "Hadir", "Izin", "Sakit", "Alpa", "Total"];
+            const rows = sessions.map(s => [
+                s.tanggal,
+                s.judul,
+                s.catatan || "",
+                s.totalHadir || 0,
+                s.totalIzin || 0,
+                s.totalSakit || 0,
+                s.totalAlpa || 0,
+                s.totalRecords || (s.records || []).length
+            ]);
+
+            download("Absensi_Detail_FutsalPro.csv", [head, ...rows].map(r => r.map(csv).join(",")).join("\n"), "text/csv");
+            await audit("EXPORT_ATTENDANCE_DETAIL", "attendance_sessions", "-", "Export detail absensi ke CSV");
+        }
+
+        async function exportRekapCSV() {
+            const mode = el("rekapMode").value;
+
+            if (mode === "detail") {
+                alert("Pilih Bulanan / Triwulan / Semester / Tahunan terlebih dahulu.");
+                return;
+            }
+
+            if (!rekapPeriodData.length) {
+                alert("Tidak ada data rekap.");
+                return;
+            }
+
+            const head = ["Periode", "Nama", "Kelas", "Kategori", "Total Sesi", "Hadir", "Izin", "Sakit", "Alpa", "Persen Hadir"];
+            const rows = rekapPeriodData.map(x => [
+                x.periode,
+                x.nama,
+                x.kelas,
+                x.kategori,
+                x.totalSesi,
+                x.hadir,
+                x.izin,
+                x.sakit,
+                x.alpa,
+                x.persenHadir + "%"
+            ]);
+
+            download("Absensi_Rekap_" + mode + "_FutsalPro.csv", [head, ...rows].map(r => r.map(csv).join(",")).join("\n"), "text/csv");
+            await audit("EXPORT_ATTENDANCE_REKAP", "attendance_sessions", "-", "Export rekap absensi " + mode + " ke CSV");
+        }
+
+        function download(name, content, mime) {
+            const blob = new Blob([content], { type: mime + ";charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+
+            a.href = url;
+            a.download = name;
+
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Premium - FutsalPro</title>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(34, 211, 238, 0.16), transparent 32%),
+                radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.16), transparent 32%),
+                #111827;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: rgba(31, 41, 55, 0.94);
+            border-bottom: 1px solid #374151;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(16px);
+        }
+
+        .topbar-inner,
+        .container {
+            max-width: 1320px;
+            margin: auto;
+            padding: 16px 20px;
+        }
+
+        .topbar-inner {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .brand-logo {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .brand-text h1 {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+
+        .brand-text p {
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        .brand-text small {
+            color: #93c5fd;
+            font-size: 12px;
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 2px;
+        }
+
+        .btn-blue { background: #2563eb; }
+        .btn-green { background: #059669; }
+        .btn-purple { background: #7c3aed; }
+        .btn-dark { background: #374151; }
+        .btn-red { background: #dc2626; }
+        .btn-yellow { background: #ca8a04; }
+        .btn-cyan { background: #0891b2; }
+
+        .status {
+            background: rgba(37, 99, 235, 0.15);
+            border: 1px solid rgba(37, 99, 235, 0.4);
+            color: #bfdbfe;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .status.success {
+            background: rgba(5, 150, 105, 0.15);
+            border-color: rgba(5, 150, 105, 0.45);
+            color: #bbf7d0;
+        }
+
+        .status.error {
+            background: rgba(220, 38, 38, 0.15);
+            border-color: rgba(220, 38, 38, 0.45);
+            color: #fecaca;
+        }
+
+        .card {
+            background: rgba(31, 41, 55, 0.88);
+            border: 1px solid #374151;
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 18px;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 16px 45px rgba(0,0,0,0.25);
+        }
+
+        .info-box {
+            padding: 12px;
+            border-radius: 14px;
+            background: rgba(34, 211, 238, 0.10);
+            border: 1px solid rgba(34, 211, 238, 0.20);
+            color: #bae6fd;
+            line-height: 1.6;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .summary-box {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .summary-box span {
+            display: block;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .summary-box strong {
+            font-size: 24px;
+            display: block;
+            line-height: 1.25;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr 1fr 1fr 1fr 1fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 10px;
+            border: 1px solid #374151;
+            background: #111827;
+            color: white;
+            outline: none;
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .section-title h3 {
+            font-size: 20px;
+        }
+
+        .section-title small {
+            color: #94a3b8;
+        }
+
+        .table-wrap {
+            overflow: auto;
+            border: 1px solid #374151;
+            border-radius: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #374151;
+            text-align: left;
+            font-size: 13px;
+            vertical-align: top;
+        }
+
+        th {
+            background: #111827;
+            color: #9ca3af;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+            color: white;
+        }
+
+        .A { background: #1d4ed8; }
+        .B { background: #047857; }
+        .C { background: #ca8a04; }
+        .D { background: #dc2626; }
+        .kosong { background: #64748b; }
+
+        .hadir { background: #059669; }
+        .izin { background: #ca8a04; }
+        .sakit { background: #2563eb; }
+        .alpa { background: #dc2626; }
+
+        .print-head {
+            display: none;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .print-logo {
+            width: 86px;
+            height: 86px;
+            object-fit: cover;
+            border-radius: 18px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+        }
+
+        @media (max-width: 1050px) {
+            .summary-grid,
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 8mm;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            body {
+                background: white;
+                color: black;
+                min-height: auto;
+            }
+
+            .topbar,
+            .filters-card,
+            .status,
+            .no-print {
+                display: none !important;
+            }
+
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+
+            .card {
+                background: white;
+                color: black;
+                border: 1px solid #ddd;
+                border-radius: 0;
+                box-shadow: none;
+                margin: 0 0 8px 0;
+                padding: 8px;
+                break-inside: auto;
+                page-break-inside: auto;
+            }
+
+            .summary-box {
+                background: white;
+                color: black;
+                border: 1px solid #ddd;
+                padding: 7px;
+            }
+
+            .summary-grid {
+                gap: 6px;
+            }
+
+            .summary-box span {
+                font-size: 8px;
+                margin-bottom: 3px;
+            }
+
+            .summary-box strong,
+            #sumBest {
+                font-size: 11px !important;
+                line-height: 1.2;
+            }
+
+            .section-title {
+                margin-bottom: 6px;
+            }
+
+            .section-title h3 {
+                font-size: 13px;
+            }
+
+            .section-title small,
+            .print-head p {
+                font-size: 9px;
+            }
+
+            .print-head {
+                display: block;
+                margin-bottom: 8px;
+            }
+
+            .print-head h2 {
+                font-size: 15px;
+                margin-bottom: 2px;
+            }
+
+            .print-logo {
+                width: 44px;
+                height: 44px;
+                border-radius: 8px;
+                margin-bottom: 4px;
+            }
+
+            .table-wrap {
+                border-color: #ddd;
+                border-radius: 0;
+                overflow: visible !important;
+                width: 100%;
+            }
+
+            table {
+                width: 100% !important;
+                min-width: 0 !important;
+                table-layout: auto;
+                page-break-inside: auto;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+
+            tbody {
+                display: table-row-group;
+            }
+
+            tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            th {
+                background: #eee;
+                color: #111;
+            }
+
+            td,
+            th {
+                color: #111;
+                border-bottom: 1px solid #ddd;
+                font-size: 10px;
+                line-height: 1.2;
+                padding: 4px;
+                overflow: visible !important;
+                overflow-wrap: normal;
+                word-break: normal;
+            }
+
+            td b,
+            th b {
+                color: #111 !important;
+                display: inline !important;
+                font-weight: 700 !important;
+            }
+
+            .pill {
+                color: white !important;
+                padding: 2px 5px;
+                font-size: 9px;
+            }
+
+            #nilaiDetailTable th:nth-child(1),
+            #nilaiDetailTable td:nth-child(1) { width: 9%; }
+            #nilaiDetailTable th:nth-child(2),
+            #nilaiDetailTable td:nth-child(2) {
+                width: 24%;
+                min-width: 24%;
+                white-space: normal !important;
+            }
+            #nilaiDetailTable th:nth-child(3),
+            #nilaiDetailTable td:nth-child(3) { width: 6%; }
+            #nilaiDetailTable th:nth-child(4),
+            #nilaiDetailTable td:nth-child(4) { width: 8%; }
+            #nilaiDetailTable th:nth-child(5),
+            #nilaiDetailTable td:nth-child(5) { width: 7%; }
+            #nilaiDetailTable th:nth-child(6),
+            #nilaiDetailTable td:nth-child(6),
+            #nilaiDetailTable th:nth-child(7),
+            #nilaiDetailTable td:nth-child(7),
+            #nilaiDetailTable th:nth-child(8),
+            #nilaiDetailTable td:nth-child(8),
+            #nilaiDetailTable th:nth-child(9),
+            #nilaiDetailTable td:nth-child(9),
+            #nilaiDetailTable th:nth-child(10),
+            #nilaiDetailTable td:nth-child(10) {
+                width: 6%;
+                text-align: center;
+            }
+            #nilaiDetailTable th:nth-child(11),
+            #nilaiDetailTable td:nth-child(11) {
+                display: none;
+            }
+
+            #nilaiRekapTable th:nth-child(1),
+            #nilaiRekapTable td:nth-child(1) { width: 14%; }
+            #nilaiRekapTable th:nth-child(2),
+            #nilaiRekapTable td:nth-child(2) { width: 28%; }
+            #nilaiRekapTable th:nth-child(3),
+            #nilaiRekapTable td:nth-child(3) { width: 7%; }
+            #nilaiRekapTable th:nth-child(4),
+            #nilaiRekapTable td:nth-child(4) { width: 8%; }
+            #nilaiRekapTable th:nth-child(n+5),
+            #nilaiRekapTable td:nth-child(n+5) {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="topbar no-print">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-logo" id="brandLogo">
+                    <span>⚽</span>
+                </div>
+
+                <div class="brand-text">
+                    <h1 id="brandTeamName">Laporan Premium</h1>
+                    <p id="brandSchoolName">Sekolah / Tim</p>
+                    <small id="brandCoachName">Memuat akun...</small>
+                </div>
+            </div>
+
+            <div>
+                <a href="dashboard.html" class="btn btn-dark">← Dashboard</a>
+                <a href="identitas.html" class="btn btn-purple">🏫 Identitas</a>
+                <a href="absensi.html" class="btn btn-cyan">✅ Absensi</a>
+                <button class="btn btn-blue" onclick="loadAllData()">🔄 Muat</button>
+                <button class="btn btn-green" onclick="exportCSV()">⬇ CSV</button>
+                <button class="btn btn-yellow" onclick="printReport()">🖨 Print / PDF</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="print-head">
+            <div id="printLogoWrap"></div>
+            <h2 id="printTeamName">LAPORAN FUTSALPRO</h2>
+            <p id="printSchoolName"></p>
+            <p id="printSub"></p>
+        </div>
+
+        <div id="status" class="status">
+            Laporan premium siap. File ini mendukung laporan nilai dan absensi struktur produksi terbaru.
+        </div>
+
+        <section class="card filters-card">
+            <div class="info-box">
+                Pilih jenis laporan: <b>Nilai</b> atau <b>Absensi</b>. Rekap bisa dibuat detail, bulanan, triwulan, semester, atau tahunan.
+                Logo sekolah/tim dibaca dari Identitas tanpa Firebase Storage.
+            </div>
+
+            <div class="filter-grid">
+                <div>
+                    <label>Jenis Laporan</label>
+                    <select id="reportType" onchange="onReportTypeChange()">
+                        <option value="nilai">Laporan Nilai</option>
+                        <option value="absensi">Laporan Absensi</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Cari</label>
+                    <input id="searchInput" placeholder="Nama / kelas / kategori / judul..." oninput="renderAll()">
+                </div>
+
+                <div>
+                    <label>Tahun</label>
+                    <select id="tahunFilter" onchange="renderAll()">
+                        <option value="semua">Semua Tahun</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Jenis Rekap</label>
+                    <select id="rekapMode" onchange="renderAll()">
+                        <option value="detail">Detail</option>
+                        <option value="bulanan">Bulanan</option>
+                        <option value="triwulan">Triwulan / 3 Bulan</option>
+                        <option value="semester">Semester / 6 Bulan</option>
+                        <option value="tahunan">Tahunan</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Periode</label>
+                    <select id="periodeFilter" onchange="renderAll()">
+                        <option value="semua">Semua Periode</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label id="focusLabel">Kategori / Kelas</label>
+                    <select id="focusFilter" onchange="renderAll()">
+                        <option value="semua">Semua</option>
+                        <option value="kategori:junior">Junior</option>
+                        <option value="kategori:senior">Senior</option>
+                        <option value="kategori:-">Tanpa Kategori</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-red" onclick="resetFilter()">Reset</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="summary-grid">
+                <div class="summary-box">
+                    <span>Total Atlet</span>
+                    <strong id="sumAtlet">0</strong>
+                </div>
+
+                <div class="summary-box">
+                    <span id="sumDataLabel">Total Data</span>
+                    <strong id="sumData">0</strong>
+                </div>
+
+                <div class="summary-box">
+                    <span id="sumAverageLabel">Rata-rata</span>
+                    <strong id="sumAverage">0</strong>
+                </div>
+
+                <div class="summary-box">
+                    <span id="sumBestLabel">Terbaik</span>
+                    <strong id="sumBest" style="font-size:17px;">-</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-title">
+                <div>
+                    <h3 id="tableTitle">Laporan Nilai</h3>
+                    <small id="tableSubtitle">Menampilkan data sesuai filter.</small>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table id="nilaiDetailTable">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Nama</th>
+                            <th>Kelas</th>
+                            <th>Kategori</th>
+                            <th>Posisi</th>
+                            <th>Teknik</th>
+                            <th>Fisik</th>
+                            <th>Taktik</th>
+                            <th>Mental</th>
+                            <th>Rata</th>
+                            <th>Catatan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="nilaiDetailBody">
+                        <tr><td colspan="11">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+
+                <table id="nilaiRekapTable" style="display:none;">
+                    <thead>
+                        <tr>
+                            <th>Periode</th>
+                            <th>Nama</th>
+                            <th>Kelas</th>
+                            <th>Kategori</th>
+                            <th>Jumlah Nilai</th>
+                            <th>Teknik</th>
+                            <th>Fisik</th>
+                            <th>Taktik</th>
+                            <th>Mental</th>
+                            <th>Rata Akhir</th>
+                        </tr>
+                    </thead>
+                    <tbody id="nilaiRekapBody">
+                        <tr><td colspan="10">Memuat rekap...</td></tr>
+                    </tbody>
+                </table>
+
+                <table id="absensiDetailTable" style="display:none;">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Judul Sesi</th>
+                            <th>Catatan</th>
+                            <th>Hadir</th>
+                            <th>Izin</th>
+                            <th>Sakit</th>
+                            <th>Alpa</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="absensiDetailBody">
+                        <tr><td colspan="8">Memuat absensi...</td></tr>
+                    </tbody>
+                </table>
+
+                <table id="absensiRekapTable" style="display:none;">
+                    <thead>
+                        <tr>
+                            <th>Periode</th>
+                            <th>Nama</th>
+                            <th>Kelas</th>
+                            <th>Kategori</th>
+                            <th>Total Sesi</th>
+                            <th>Hadir</th>
+                            <th>Izin</th>
+                            <th>Sakit</th>
+                            <th>Alpa</th>
+                            <th>% Hadir</th>
+                        </tr>
+                    </thead>
+                    <tbody id="absensiRekapBody">
+                        <tr><td colspan="10">Memuat rekap absensi...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBcWiRPmz3T8dNZVNlZC6vOB0jmVFT2Aew",
+            authDomain: "futsal-taktik-rendirahadian.firebaseapp.com",
+            projectId: "futsal-taktik-rendirahadian",
+            storageBucket: "futsal-taktik-rendirahadian.firebasestorage.app",
+            messagingSenderId: "227357676622",
+            appId: "1:227357676622:web:83c11065c2f0521f269f1f"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        let currentUser = null;
+
+        let identity = {
+            teamName: "",
+            schoolName: "",
+            academicYear: "",
+            coachName: "",
+            locationText: "",
+            tagline: "",
+            logoDataUrl: "",
+            logoUrl: ""
+        };
+
+        let players = [];
+        let nilaiList = [];
+        let attendanceSessions = [];
+
+        let filteredNilai = [];
+        let filteredSessions = [];
+        let nilaiRekapData = [];
+        let absensiRekapData = [];
+
+        function el(id) {
+            return document.getElementById(id);
+        }
+
+        function clean(v) {
+            return String(v || "").trim();
+        }
+
+        function esc(v) {
+            return String(v ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function csv(v) {
+            return '"' + String(v ?? "").replace(/"/g, '""') + '"';
+        }
+
+        function setStatus(text, type = "info") {
+            const box = el("status");
+            box.className = "status " + type;
+            box.innerText = text;
+        }
+
+        function getYear(tanggal) {
+            return String(tanggal || "").slice(0, 4);
+        }
+
+        function getMonth(tanggal) {
+            return Number(String(tanggal || "").slice(5, 7)) || 0;
+        }
+
+        function getGrade(rata) {
+            const n = Number(rata) || 0;
+
+            if (n >= 90) return "A";
+            if (n >= 80) return "B";
+            if (n >= 70) return "C";
+            if (n > 0) return "D";
+
+            return "-";
+        }
+
+        function getKelasNumber(kelas) {
+            const text = String(kelas || "").toUpperCase();
+            const angka = text.match(/\d+/);
+
+            if (angka) return Number(angka[0]);
+            if (/\bXII\b/.test(text)) return 12;
+            if (/\bXI\b/.test(text)) return 11;
+            if (/\bX\b/.test(text)) return 10;
+
+            return 999;
+        }
+
+        function compareKelasNama(a, b) {
+            const kelasA = String(a.kelas || "-");
+            const kelasB = String(b.kelas || "-");
+            const angkaA = getKelasNumber(kelasA);
+            const angkaB = getKelasNumber(kelasB);
+
+            if (angkaA !== angkaB) return angkaA - angkaB;
+
+            const kelasCompare = kelasA.localeCompare(kelasB, undefined, { numeric: true, sensitivity: "base" });
+            if (kelasCompare !== 0) return kelasCompare;
+
+            return String(a.nama || "").localeCompare(String(b.nama || ""), undefined, { numeric: true, sensitivity: "base" });
+        }
+
+        function getNilaiUniqueKey(item) {
+            const id = String(item.id || "");
+            const idParts = id.split("__");
+            const atletId = idParts.length > 1 ? idParts.slice(0, -1).join("__") : "";
+
+            return [
+                atletId || clean(item.nama).toLowerCase(),
+                clean(item.kelas).toLowerCase(),
+                item.tanggal || "-"
+            ].join("|");
+        }
+
+        function getNilaiAtletKey(item) {
+            const id = String(item.id || "");
+            const idParts = id.split("__");
+            const atletId = idParts.length > 1 ? idParts.slice(0, -1).join("__") : "";
+
+            return [
+                atletId || clean(item.nama).toLowerCase(),
+                clean(item.kelas).toLowerCase()
+            ].join("|");
+        }
+
+        function pilihNilaiTerbaru(a, b) {
+            const waktuA = String(a.updatedAtLocal || a.tanggal || "");
+            const waktuB = String(b.updatedAtLocal || b.tanggal || "");
+
+            return waktuB.localeCompare(waktuA) > 0 ? b : a;
+        }
+
+        function unikNilaiPerAtletTanggal(list) {
+            const map = {};
+
+            list.forEach(item => {
+                const key = getNilaiUniqueKey(item);
+
+                if (!map[key]) {
+                    map[key] = item;
+                    return;
+                }
+
+                map[key] = pilihNilaiTerbaru(map[key], item);
+            });
+
+            return Object.values(map);
+        }
+
+        function unikNilaiTerbaruPerAtlet(list) {
+            const map = {};
+
+            list.forEach(item => {
+                const key = getNilaiAtletKey(item);
+
+                if (!map[key]) {
+                    map[key] = item;
+                    return;
+                }
+
+                map[key] = pilihNilaiTerbaru(map[key], item);
+            });
+
+            return Object.values(map);
+        }
+
+        function getBulananLabel(tanggal) {
+            const year = getYear(tanggal);
+            const month = getMonth(tanggal);
+            const namaBulan = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+            return year + " - " + (namaBulan[month] || "Tanpa Bulan");
+        }
+
+        function getTriwulanLabel(tanggal) {
+            const year = getYear(tanggal);
+            const month = getMonth(tanggal);
+
+            if (month >= 1 && month <= 3) return year + " - TW 1 (Jan-Mar)";
+            if (month >= 4 && month <= 6) return year + " - TW 2 (Apr-Jun)";
+            if (month >= 7 && month <= 9) return year + " - TW 3 (Jul-Sep)";
+            if (month >= 10 && month <= 12) return year + " - TW 4 (Okt-Des)";
+
+            return year + " - Tanpa Periode";
+        }
+
+        function getSemesterLabel(tanggal) {
+            const year = getYear(tanggal);
+            const month = getMonth(tanggal);
+
+            if (month >= 1 && month <= 6) return year + " - Semester 1 (Jan-Jun)";
+            if (month >= 7 && month <= 12) return year + " - Semester 2 (Jul-Des)";
+
+            return year + " - Tanpa Semester";
+        }
+
+        function getTahunanLabel(tanggal) {
+            return getYear(tanggal) || "Tanpa Tahun";
+        }
+
+        function getPeriodeLabel(tanggal, mode) {
+            if (mode === "bulanan") return getBulananLabel(tanggal);
+            if (mode === "triwulan") return getTriwulanLabel(tanggal);
+            if (mode === "semester") return getSemesterLabel(tanggal);
+            if (mode === "tahunan") return getTahunanLabel(tanggal);
+
+            return tanggal || "-";
+        }
+
+        auth.onAuthStateChanged(async function(user) {
+            if (!user) {
+                location.href = "index.html";
+                return;
+            }
+
+            currentUser = user;
+            await loadAllData();
+        });
+
+        async function loadAllData() {
+            try {
+                setStatus("Memuat laporan...", "info");
+
+                await loadIdentity();
+                await loadPlayers();
+                await loadNilai();
+                await loadAbsensi();
+
+                fillYearFilter();
+                onReportTypeChange();
+
+                setStatus("✅ Laporan berhasil dimuat.", "success");
+            } catch (error) {
+                console.error(error);
+                setStatus("❌ Gagal memuat laporan: " + error.message, "error");
+            }
+        }
+
+        async function loadIdentity() {
+            try {
+                const localRaw = localStorage.getItem("futsalpro_identity_" + currentUser.uid);
+
+                if (localRaw) {
+                    identity = { ...identity, ...JSON.parse(localRaw) };
+                } else {
+                    const oldRaw = localStorage.getItem("futsalpro_identity");
+                    if (oldRaw) {
+                        identity = { ...identity, ...JSON.parse(oldRaw) };
+                    }
+                }
+
+                const doc = await db
+                    .collection("users")
+                    .doc(currentUser.uid)
+                    .collection("settings")
+                    .doc("profile")
+                    .get();
+
+                if (doc.exists) {
+                    identity = { ...identity, ...doc.data() };
+                    localStorage.setItem("futsalpro_identity_" + currentUser.uid, JSON.stringify(identity));
+                    localStorage.setItem("futsalpro_identity", JSON.stringify(identity));
+                }
+
+                renderBrand();
+            } catch (error) {
+                console.warn("Identitas gagal dimuat:", error);
+                renderBrand();
+            }
+        }
+
+        function renderBrand() {
+            const logo = identity.logoDataUrl || identity.logoUrl || "";
+            const team = identity.teamName || "Laporan Premium";
+            const school = identity.schoolName || "Sekolah / Tim";
+            const academicYear = identity.academicYear ? " • Tahun " + identity.academicYear : "";
+            const coach = identity.coachName || currentUser.email || "Pelatih";
+            const location = identity.locationText ? " • " + identity.locationText : "";
+
+            el("brandTeamName").innerText = team;
+            el("brandSchoolName").innerText = school + academicYear;
+            el("brandCoachName").innerText = coach + location;
+
+            el("printTeamName").innerText = team.toUpperCase();
+            el("printSchoolName").innerText = school + academicYear + location;
+
+            if (logo) {
+                el("brandLogo").innerHTML = '<img src="' + logo + '" alt="Logo">';
+                el("printLogoWrap").innerHTML = '<img class="print-logo" src="' + logo + '" alt="Logo">';
+            } else {
+                el("brandLogo").innerHTML = "<span>⚽</span>";
+                el("printLogoWrap").innerHTML = "";
+            }
+        }
+
+        async function loadPlayers() {
+            const snap = await db
+                .collection("users")
+                .doc(currentUser.uid)
+                .collection("players")
+                .orderBy("nama", "asc")
+                .limit(5000)
+                .get();
+
+            players = [];
+
+            snap.forEach(doc => {
+                const d = doc.data();
+
+                if (!d || !d.nama) return;
+
+                players.push({
+                    id: d.id || doc.id,
+                    nama: d.nama || "",
+                    kelas: d.kelas || "-",
+                    jenjang: d.jenjang || "-",
+                    kategori: d.kategori || "-",
+                    posisi: d.posisi || "-",
+                    nomor: d.nomor || ""
+                });
+            });
+        }
+
+        async function loadNilai() {
+            const snap = await db
+                .collection("users")
+                .doc(currentUser.uid)
+                .collection("rapor_pemain")
+                .limit(5000)
+                .get();
+
+            nilaiList = [];
+
+            snap.forEach(doc => {
+                const d = doc.data();
+
+                if (!d || !d.nama || !d.tanggal) return;
+
+                nilaiList.push({
+                    id: d.id || doc.id,
+                    tanggal: d.tanggal || "",
+                    nama: d.nama || "-",
+                    kelas: d.kelas || "-",
+                    kategori: d.kategori || "-",
+                    posisi: d.posisi || "-",
+                    teknik: Number(d.teknik) || 0,
+                    fisik: Number(d.fisik) || 0,
+                    taktik: Number(d.taktik) || 0,
+                    mental: Number(d.mental) || 0,
+                    rata: Number(d.rata) || 0,
+                    grade: d.grade || getGrade(Number(d.rata) || 0),
+                    catatan: d.catatan || "",
+                    updatedAtLocal: d.updatedAtLocal || ""
+                });
+            });
+
+            nilaiList.sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+        }
+
+        async function loadAbsensi() {
+            const snap = await db
+                .collection("users")
+                .doc(currentUser.uid)
+                .collection("attendance_sessions")
+                .orderBy("tanggal", "desc")
+                .limit(500)
+                .get();
+
+            attendanceSessions = [];
+
+            for (const doc of snap.docs) {
+                const s = doc.data();
+
+                if (!s || !s.tanggal) continue;
+
+                const recSnap = await doc.ref.collection("records").limit(5000).get();
+                const records = [];
+
+                recSnap.forEach(rdoc => {
+                    records.push(rdoc.data());
+                });
+
+                attendanceSessions.push({
+                    id: s.id || doc.id,
+                    tanggal: s.tanggal || "",
+                    judul: s.judul || "-",
+                    catatan: s.catatan || "",
+                    totalHadir: Number(s.totalHadir) || 0,
+                    totalIzin: Number(s.totalIzin) || 0,
+                    totalSakit: Number(s.totalSakit) || 0,
+                    totalAlpa: Number(s.totalAlpa) || 0,
+                    totalRecords: Number(s.totalRecords) || records.length,
+                    records: records
+                });
+            }
+        }
+
+        function getCurrentDataDates() {
+            const type = el("reportType").value;
+
+            if (type === "nilai") {
+                return nilaiList.map(x => x.tanggal).filter(Boolean);
+            }
+
+            return attendanceSessions.map(x => x.tanggal).filter(Boolean);
+        }
+
+        function fillYearFilter() {
+            const select = el("tahunFilter");
+            const old = select.value || "semua";
+            const dates = getCurrentDataDates();
+            const years = [...new Set(dates.map(d => getYear(d)).filter(Boolean))].sort().reverse();
+
+            select.innerHTML = '<option value="semua">Semua Tahun</option>' + years.map(y => `<option value="${y}">${y}</option>`).join("");
+
+            if (years.includes(old)) {
+                select.value = old;
+            }
+        }
+
+        function fillPeriodeFilter() {
+            const select = el("periodeFilter");
+            const old = select.value || "semua";
+            const type = el("reportType").value;
+            const mode = el("rekapMode").value;
+            const tahun = el("tahunFilter").value;
+
+            if (mode === "detail") {
+                select.innerHTML = '<option value="semua">Semua Periode</option>';
+                return;
+            }
+
+            const dates = type === "nilai"
+                ? nilaiList.map(x => x.tanggal)
+                : attendanceSessions.map(x => x.tanggal);
+
+            const periods = [...new Set(
+                dates
+                    .filter(d => tahun === "semua" || getYear(d) === tahun)
+                    .map(d => getPeriodeLabel(d, mode))
+                    .filter(Boolean)
+            )].sort();
+
+            select.innerHTML = '<option value="semua">Semua Periode</option>' + periods.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+
+            if (periods.includes(old)) {
+                select.value = old;
+            }
+        }
+
+        function fillFocusFilter() {
+            const type = el("reportType").value;
+            const focus = el("focusFilter");
+            const old = focus.value || "semua";
+
+            if (type === "nilai") {
+                const kelasList = [...new Set(nilaiList.map(x => x.kelas || "-"))]
+                    .filter(Boolean)
+                    .sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" }));
+
+                el("focusLabel").innerText = "Kategori / Kelas";
+                focus.innerHTML = `
+                    <option value="semua">Semua</option>
+                    <option value="kategori:junior">Junior</option>
+                    <option value="kategori:senior">Senior</option>
+                    <option value="kategori:-">Tanpa Kategori</option>
+                    ${kelasList.map(kelas => `<option value="kelas:${esc(kelas)}">Kelas ${esc(kelas)}</option>`).join("")}
+                `;
+            } else {
+                el("focusLabel").innerText = "Status Fokus";
+                focus.innerHTML = `
+                    <option value="semua">Semua</option>
+                    <option value="Hadir">Hadir</option>
+                    <option value="Izin">Izin</option>
+                    <option value="Sakit">Sakit</option>
+                    <option value="Alpa">Alpa</option>
+                `;
+            }
+
+            if ([...focus.options].some(opt => opt.value === old)) {
+                focus.value = old;
+            }
+        }
+
+        function onReportTypeChange() {
+            fillFocusFilter();
+            fillYearFilter();
+            fillPeriodeFilter();
+            renderAll();
+        }
+
+        function getFilteredNilai() {
+            const q = clean(el("searchInput").value).toLowerCase();
+            const tahun = el("tahunFilter").value;
+            const mode = el("rekapMode").value;
+            const periode = el("periodeFilter").value;
+            const focus = el("focusFilter").value;
+
+            const list = unikNilaiPerAtletTanggal(nilaiList.filter(x => {
+                const text = [x.nama, x.kelas, x.kategori, x.posisi, x.catatan].join(" ").toLowerCase();
+
+                if (q && !text.includes(q)) return false;
+                if (tahun !== "semua" && getYear(x.tanggal) !== tahun) return false;
+                if (mode !== "detail" && periode !== "semua" && getPeriodeLabel(x.tanggal, mode) !== periode) return false;
+                if (focus.startsWith("kategori:") && x.kategori !== focus.replace("kategori:", "")) return false;
+                if (focus.startsWith("kelas:") && x.kelas !== focus.replace("kelas:", "")) return false;
+
+                return true;
+            }));
+
+            const hasil = mode === "detail" ? unikNilaiTerbaruPerAtlet(list) : list;
+
+            return hasil.sort((a, b) => {
+                const kelasNama = compareKelasNama(a, b);
+                if (kelasNama !== 0) return kelasNama;
+                return String(b.tanggal || "").localeCompare(String(a.tanggal || ""));
+            });
+        }
+
+        function getFilteredSessions() {
+            const q = clean(el("searchInput").value).toLowerCase();
+            const tahun = el("tahunFilter").value;
+            const mode = el("rekapMode").value;
+            const periode = el("periodeFilter").value;
+
+            return attendanceSessions.filter(x => {
+                const text = [x.judul, x.catatan, x.tanggal].join(" ").toLowerCase();
+                const recordsMatch = (x.records || []).some(r => {
+                    return [r.nama, r.kelas, r.kategori, r.status].join(" ").toLowerCase().includes(q);
+                });
+
+                if (q && !text.includes(q) && !recordsMatch) return false;
+                if (tahun !== "semua" && getYear(x.tanggal) !== tahun) return false;
+                if (mode !== "detail" && periode !== "semua" && getPeriodeLabel(x.tanggal, mode) !== periode) return false;
+
+                return true;
+            });
+        }
+
+        function buildNilaiRekap(data, mode) {
+            if (mode === "detail") return [];
+
+            const map = {};
+
+            data.forEach(x => {
+                const periode = getPeriodeLabel(x.tanggal, mode);
+                const key = periode + "__" + x.nama + "__" + x.kelas;
+
+                if (!map[key]) {
+                    map[key] = {
+                        periode: periode,
+                        nama: x.nama || "-",
+                        kelas: x.kelas || "-",
+                        kategori: x.kategori || "-",
+                        jumlah: 0,
+                        teknik: 0,
+                        fisik: 0,
+                        taktik: 0,
+                        mental: 0,
+                        rata: 0
+                    };
+                }
+
+                map[key].jumlah += 1;
+                map[key].teknik += Number(x.teknik) || 0;
+                map[key].fisik += Number(x.fisik) || 0;
+                map[key].taktik += Number(x.taktik) || 0;
+                map[key].mental += Number(x.mental) || 0;
+                map[key].rata += Number(x.rata) || 0;
+            });
+
+            return Object.values(map).map(item => {
+                item.teknik = Math.round(item.teknik / item.jumlah);
+                item.fisik = Math.round(item.fisik / item.jumlah);
+                item.taktik = Math.round(item.taktik / item.jumlah);
+                item.mental = Math.round(item.mental / item.jumlah);
+                item.rata = Math.round(item.rata / item.jumlah);
+                return item;
+            }).sort((a, b) => {
+                const p = String(a.periode).localeCompare(String(b.periode));
+                if (p !== 0) return p;
+                return compareKelasNama(a, b);
+            });
+        }
+
+        function buildAbsensiRekap(sessions, mode) {
+            if (mode === "detail") return [];
+
+            const focus = el("focusFilter").value;
+            const q = clean(el("searchInput").value).toLowerCase();
+            const map = {};
+
+            sessions.forEach(session => {
+                const periode = getPeriodeLabel(session.tanggal, mode);
+
+                (session.records || []).forEach(r => {
+                    const key = periode + "__" + (r.playerId || r.nama);
+
+                    if (!map[key]) {
+                        map[key] = {
+                            periode: periode,
+                            playerId: r.playerId || "-",
+                            nama: r.nama || "-",
+                            kelas: r.kelas || "-",
+                            kategori: r.kategori || "-",
+                            totalSesi: 0,
+                            hadir: 0,
+                            izin: 0,
+                            sakit: 0,
+                            alpa: 0
+                        };
+                    }
+
+                    map[key].totalSesi += 1;
+
+                    if (r.status === "Hadir") map[key].hadir += 1;
+                    if (r.status === "Izin") map[key].izin += 1;
+                    if (r.status === "Sakit") map[key].sakit += 1;
+                    if (r.status === "Alpa") map[key].alpa += 1;
+                });
+            });
+
+            let list = Object.values(map).map(item => {
+                item.persenHadir = item.totalSesi ? Math.round((item.hadir / item.totalSesi) * 100) : 0;
+                return item;
+            });
+
+            if (q) {
+                list = list.filter(x => [x.nama, x.kelas, x.kategori, x.periode].join(" ").toLowerCase().includes(q));
+            }
+
+            if (focus !== "semua") {
+                list = list.filter(x => {
+                    if (focus === "Hadir") return x.hadir > 0;
+                    if (focus === "Izin") return x.izin > 0;
+                    if (focus === "Sakit") return x.sakit > 0;
+                    if (focus === "Alpa") return x.alpa > 0;
+                    return true;
+                });
+            }
+
+            return list.sort((a, b) => {
+                const p = String(a.periode).localeCompare(String(b.periode));
+                if (p !== 0) return p;
+                return compareKelasNama(a, b);
+            });
+        }
+
+        function hideAllTables() {
+            el("nilaiDetailTable").style.display = "none";
+            el("nilaiRekapTable").style.display = "none";
+            el("absensiDetailTable").style.display = "none";
+            el("absensiRekapTable").style.display = "none";
+        }
+
+        function renderAll() {
+            fillFocusFilter();
+            fillPeriodeFilter();
+
+            const type = el("reportType").value;
+            const mode = el("rekapMode").value;
+
+            if (type === "nilai") {
+                filteredNilai = getFilteredNilai();
+                nilaiRekapData = buildNilaiRekap(filteredNilai, mode);
+
+                renderNilaiSummary();
+
+                if (mode === "detail") {
+                    renderNilaiDetail();
+                } else {
+                    renderNilaiRekap();
+                }
+            } else {
+                filteredSessions = getFilteredSessions();
+                absensiRekapData = buildAbsensiRekap(filteredSessions, mode);
+
+                renderAbsensiSummary();
+
+                if (mode === "detail") {
+                    renderAbsensiDetail();
+                } else {
+                    renderAbsensiRekap();
+                }
+            }
+
+            el("printSub").innerText = "Dicetak: " + new Date().toLocaleString("id-ID") + " | Akun: " + (currentUser ? currentUser.email : "-");
+        }
+
+        function renderNilaiSummary() {
+            const total = filteredNilai.length;
+            const avg = total ? Math.round(filteredNilai.reduce((s, x) => s + (Number(x.rata) || 0), 0) / total) : 0;
+            const best = filteredNilai.length ? filteredNilai.reduce((a, b) => (Number(a.rata) || 0) > (Number(b.rata) || 0) ? a : b) : null;
+
+            el("sumAtlet").innerText = players.length;
+            el("sumDataLabel").innerText = el("rekapMode").value === "detail" ? "Total Nilai" : "Total Rekap";
+            el("sumData").innerText = el("rekapMode").value === "detail" ? total : nilaiRekapData.length;
+            el("sumAverageLabel").innerText = "Rata-rata Nilai";
+            el("sumAverage").innerText = avg;
+            el("sumBestLabel").innerText = "Nilai Terbaik";
+            el("sumBest").innerText = best ? best.nama + " (" + best.rata + ")" : "-";
+        }
+
+        function renderAbsensiSummary() {
+            let totalRecords = 0;
+            let hadir = 0;
+
+            filteredSessions.forEach(s => {
+                totalRecords += (s.records || []).length;
+                hadir += (s.records || []).filter(r => r.status === "Hadir").length;
+            });
+
+            const persen = totalRecords ? Math.round((hadir / totalRecords) * 100) : 0;
+
+            el("sumAtlet").innerText = players.length;
+            el("sumDataLabel").innerText = el("rekapMode").value === "detail" ? "Total Sesi" : "Total Rekap";
+            el("sumData").innerText = el("rekapMode").value === "detail" ? filteredSessions.length : absensiRekapData.length;
+            el("sumAverageLabel").innerText = "Persentase Hadir";
+            el("sumAverage").innerText = persen + "%";
+            el("sumBestLabel").innerText = "Total Hadir";
+            el("sumBest").innerText = hadir + " dari " + totalRecords;
+        }
+
+        function renderNilaiDetail() {
+            hideAllTables();
+            el("nilaiDetailTable").style.display = "table";
+
+            el("tableTitle").innerText = "Detail Laporan Nilai";
+            el("tableSubtitle").innerText = "Menampilkan data nilai satu per satu sesuai filter.";
+
+            if (!filteredNilai.length) {
+                el("nilaiDetailBody").innerHTML = '<tr><td colspan="11">Belum ada data nilai.</td></tr>';
+                return;
+            }
+
+            el("nilaiDetailBody").innerHTML = filteredNilai.map(x => `
+                <tr>
+                    <td>${esc(x.tanggal)}</td>
+                    <td><b>${esc(x.nama)}</b></td>
+                    <td>${esc(x.kelas)}</td>
+                    <td>${esc(x.kategori)}</td>
+                    <td>${esc(x.posisi)}</td>
+                    <td>${x.teknik}</td>
+                    <td>${x.fisik}</td>
+                    <td>${x.taktik}</td>
+                    <td>${x.mental}</td>
+                    <td><b>${x.rata}</b></td>
+                    <td>${esc(x.catatan || "-")}</td>
+                </tr>
+            `).join("");
+        }
+
+        function renderNilaiRekap() {
+            hideAllTables();
+            el("nilaiRekapTable").style.display = "table";
+
+            el("tableTitle").innerText = "Rekap Laporan Nilai";
+            el("tableSubtitle").innerText = "Rekap nilai berdasarkan periode yang dipilih.";
+
+            if (!nilaiRekapData.length) {
+                el("nilaiRekapBody").innerHTML = '<tr><td colspan="10">Belum ada data rekap nilai.</td></tr>';
+                return;
+            }
+
+            el("nilaiRekapBody").innerHTML = nilaiRekapData.map(x => `
+                <tr>
+                    <td>${esc(x.periode)}</td>
+                    <td><b>${esc(x.nama)}</b></td>
+                    <td>${esc(x.kelas)}</td>
+                    <td>${esc(x.kategori)}</td>
+                    <td>${x.jumlah}</td>
+                    <td>${x.teknik}</td>
+                    <td>${x.fisik}</td>
+                    <td>${x.taktik}</td>
+                    <td>${x.mental}</td>
+                    <td><b>${x.rata}</b></td>
+                </tr>
+            `).join("");
+        }
+
+        function renderAbsensiDetail() {
+            hideAllTables();
+            el("absensiDetailTable").style.display = "table";
+
+            el("tableTitle").innerText = "Detail Laporan Absensi";
+            el("tableSubtitle").innerText = "Menampilkan data sesi absensi sesuai filter.";
+
+            if (!filteredSessions.length) {
+                el("absensiDetailBody").innerHTML = '<tr><td colspan="8">Belum ada data absensi.</td></tr>';
+                return;
+            }
+
+            el("absensiDetailBody").innerHTML = filteredSessions.map(s => `
+                <tr>
+                    <td>${esc(s.tanggal)}</td>
+                    <td><b>${esc(s.judul || "-")}</b></td>
+                    <td>${esc(s.catatan || "-")}</td>
+                    <td><span class="pill hadir">${s.totalHadir || 0}</span></td>
+                    <td><span class="pill izin">${s.totalIzin || 0}</span></td>
+                    <td><span class="pill sakit">${s.totalSakit || 0}</span></td>
+                    <td><span class="pill alpa">${s.totalAlpa || 0}</span></td>
+                    <td>${s.totalRecords || (s.records || []).length}</td>
+                </tr>
+            `).join("");
+        }
+
+        function renderAbsensiRekap() {
+            hideAllTables();
+            el("absensiRekapTable").style.display = "table";
+
+            el("tableTitle").innerText = "Rekap Laporan Absensi";
+            el("tableSubtitle").innerText = "Rekap absensi atlet berdasarkan periode yang dipilih.";
+
+            if (!absensiRekapData.length) {
+                el("absensiRekapBody").innerHTML = '<tr><td colspan="10">Belum ada data rekap absensi.</td></tr>';
+                return;
+            }
+
+            el("absensiRekapBody").innerHTML = absensiRekapData.map(x => `
+                <tr>
+                    <td>${esc(x.periode)}</td>
+                    <td><b>${esc(x.nama)}</b></td>
+                    <td>${esc(x.kelas)}</td>
+                    <td>${esc(x.kategori)}</td>
+                    <td>${x.totalSesi}</td>
+                    <td><span class="pill hadir">${x.hadir}</span></td>
+                    <td><span class="pill izin">${x.izin}</span></td>
+                    <td><span class="pill sakit">${x.sakit}</span></td>
+                    <td><span class="pill alpa">${x.alpa}</span></td>
+                    <td><b>${x.persenHadir}%</b></td>
+                </tr>
+            `).join("");
+        }
+
+        function resetFilter() {
+            el("searchInput").value = "";
+            el("tahunFilter").value = "semua";
+            el("rekapMode").value = "detail";
+            el("periodeFilter").value = "semua";
+            el("focusFilter").value = "semua";
+            renderAll();
+        }
+
+        async function printReport() {
+            await audit("PRINT_REPORT", "laporan", "-", "Mencetak laporan " + el("reportType").value);
+            window.print();
+        }
+
+        async function exportCSV() {
+            const type = el("reportType").value;
+            const mode = el("rekapMode").value;
+
+            if (type === "nilai" && mode === "detail") {
+                if (!filteredNilai.length) return alert("Tidak ada data nilai.");
+
+                const head = ["Tanggal", "Nama", "Kelas", "Kategori", "Posisi", "Teknik", "Fisik", "Taktik", "Mental", "Rata", "Catatan"];
+                const rows = filteredNilai.map(x => [x.tanggal, x.nama, x.kelas, x.kategori, x.posisi, x.teknik, x.fisik, x.taktik, x.mental, x.rata, x.catatan || ""]);
+
+                download("Laporan_Nilai_Detail_FutsalPro.csv", [head, ...rows].map(r => r.map(csv).join(",")).join("\n"), "text/csv");
+            }
+
+            if (type === "nilai" && mode !== "detail") {
+                if (!nilaiRekapData.length) return alert("Tidak ada data rekap nilai.");
+
+                const head = ["Periode", "Nama", "Kelas", "Kategori", "Jumlah Nilai", "Teknik", "Fisik", "Taktik", "Mental", "Rata Akhir"];
+                const rows = nilaiRekapData.map(x => [x.periode, x.nama, x.kelas, x.kategori, x.jumlah, x.teknik, x.fisik, x.taktik, x.mental, x.rata]);
+
+                download("Laporan_Nilai_Rekap_" + mode + "_FutsalPro.csv", [head, ...rows].map(r => r.map(csv).join(",")).join("\n"), "text/csv");
+            }
+
+            if (type === "absensi" && mode === "detail") {
+                if (!filteredSessions.length) return alert("Tidak ada data absensi.");
+
+                const head = ["Tanggal", "Judul", "Catatan", "Hadir", "Izin", "Sakit", "Alpa", "Total"];
+                const rows = filteredSessions.map(s => [s.tanggal, s.judul, s.catatan || "", s.totalHadir || 0, s.totalIzin || 0, s.totalSakit || 0, s.totalAlpa || 0, s.totalRecords || (s.records || []).length]);
+
+                download("Laporan_Absensi_Detail_FutsalPro.csv", [head, ...rows].map(r => r.map(csv).join(",")).join("\n"), "text/csv");
+            }
+
+            if (type === "absensi" && mode !== "detail") {
+                if (!absensiRekapData.length) return alert("Tidak ada data rekap absensi.");
+
+                const head = ["Periode", "Nama", "Kelas", "Kategori", "Total Sesi", "Hadir", "Izin", "Sakit", "Alpa", "Persen Hadir"];
+                const rows = absensiRekapData.map(x => [x.periode, x.nama, x.kelas, x.kategori, x.totalSesi, x.hadir, x.izin, x.sakit, x.alpa, x.persenHadir + "%"]);
+
+                download("Laporan_Absensi_Rekap_" + mode + "_FutsalPro.csv", [head, ...rows].map(r => r.map(csv).join(",")).join("\n"), "text/csv");
+            }
+
+            await audit("EXPORT_REPORT_CSV", "laporan", "-", "Export CSV laporan " + type + " mode " + mode);
+        }
+
+        function download(name, content, mime) {
+            const blob = new Blob([content], { type: mime + ";charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+
+            a.href = url;
+            a.download = name;
+
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+
+            URL.revokeObjectURL(url);
+        }
+
+        async function audit(action, entity, id, detail) {
+            try {
+                await db.collection("users").doc(currentUser.uid).collection("audit_logs").add({
+                    action: action,
+                    entity: entity,
+                    entityId: id || "-",
+                    detail: detail || "-",
+                    actorEmail: currentUser.email || "-",
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    createdAtLocal: new Date().toISOString()
+                });
+            } catch (error) {
+                console.warn("Audit gagal:", error);
+            }
+        }
+    </script>
+</body>
+</html>

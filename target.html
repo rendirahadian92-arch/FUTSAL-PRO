@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Target Perkembangan Atlet - FutsalPro</title>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(34, 211, 238, 0.16), transparent 32%),
+                radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.16), transparent 32%),
+                #111827;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: rgba(31, 41, 55, 0.94);
+            border-bottom: 1px solid #374151;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(16px);
+        }
+
+        .topbar-inner,
+        .container {
+            max-width: 1320px;
+            margin: auto;
+            padding: 16px 20px;
+        }
+
+        .topbar-inner {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .brand-logo {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .brand-text h1 {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+
+        .brand-text p {
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        .brand-text small {
+            color: #93c5fd;
+            font-size: 12px;
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 2px;
+        }
+
+        .btn-blue { background: #2563eb; }
+        .btn-green { background: #059669; }
+        .btn-purple { background: #7c3aed; }
+        .btn-dark { background: #374151; }
+        .btn-red { background: #dc2626; }
+        .btn-yellow { background: #ca8a04; }
+        .btn-cyan { background: #0891b2; }
+
+        .status {
+            background: rgba(37, 99, 235, 0.15);
+            border: 1px solid rgba(37, 99, 235, 0.4);
+            color: #bfdbfe;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .status.success {
+            background: rgba(5, 150, 105, 0.15);
+            border-color: rgba(5, 150, 105, 0.45);
+            color: #bbf7d0;
+        }
+
+        .status.warning {
+            background: rgba(202, 138, 4, 0.18);
+            border-color: rgba(202, 138, 4, 0.45);
+            color: #fde68a;
+        }
+
+        .status.error {
+            background: rgba(220, 38, 38, 0.15);
+            border-color: rgba(220, 38, 38, 0.45);
+            color: #fecaca;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 390px 1fr;
+            gap: 18px;
+        }
+
+        .card {
+            background: rgba(31, 41, 55, 0.88);
+            border: 1px solid #374151;
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 18px;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 16px 45px rgba(0,0,0,0.25);
+        }
+
+        .card h3 {
+            margin-bottom: 12px;
+        }
+
+        .info-box {
+            padding: 12px;
+            border-radius: 14px;
+            background: rgba(34, 211, 238, 0.10);
+            border: 1px solid rgba(34, 211, 238, 0.20);
+            color: #bae6fd;
+            line-height: 1.6;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 10px;
+            border: 1px solid #374151;
+            background: #111827;
+            color: white;
+            outline: none;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group {
+            margin-bottom: 13px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .summary-box {
+            background:
+                radial-gradient(circle at top left, rgba(34,211,238,0.10), transparent 34%),
+                #0f172a;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 14px;
+            min-height: 100px;
+        }
+
+        .summary-box span {
+            display: block;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .summary-box strong {
+            display: block;
+            font-size: 25px;
+            line-height: 1.2;
+        }
+
+        .summary-box small {
+            display: block;
+            color: #cbd5e1;
+            font-size: 11px;
+            line-height: 1.4;
+            margin-top: 6px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr 1fr 1fr auto;
+            gap: 10px;
+            align-items: end;
+            margin-bottom: 14px;
+        }
+
+        .target-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .target-card {
+            position: relative;
+            background:
+                radial-gradient(circle at top left, rgba(34, 211, 238, 0.12), transparent 34%),
+                radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.12), transparent 34%),
+                #0f172a;
+            border: 1px solid #334155;
+            border-radius: 18px;
+            padding: 16px;
+            min-height: 245px;
+            overflow: hidden;
+        }
+
+        .target-card::after {
+            content: "TARGET";
+            position: absolute;
+            right: -26px;
+            top: 54px;
+            transform: rotate(90deg);
+            font-size: 26px;
+            font-weight: 900;
+            color: rgba(255,255,255,0.04);
+            letter-spacing: 4px;
+        }
+
+        .target-head {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .target-head h4 {
+            font-size: 18px;
+            line-height: 1.25;
+            margin-bottom: 5px;
+        }
+
+        .target-head small {
+            color: #94a3b8;
+            line-height: 1.4;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+            color: white;
+        }
+
+        .status-belum { background: #64748b; }
+        .status-proses { background: #ca8a04; }
+        .status-selesai { background: #059669; }
+        .kategori-junior { background: #2563eb; }
+        .kategori-senior { background: #7c3aed; }
+        .kategori-kosong { background: #475569; }
+
+        .target-body {
+            position: relative;
+            z-index: 2;
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.65;
+            margin-bottom: 12px;
+        }
+
+        .target-meta {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .meta {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 9px;
+        }
+
+        .meta span {
+            display: block;
+            color: #94a3b8;
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .meta b {
+            font-size: 12px;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .progress-wrap {
+            position: relative;
+            z-index: 2;
+            margin-bottom: 12px;
+        }
+
+        .progress-top {
+            display: flex;
+            justify-content: space-between;
+            color: #cbd5e1;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .progress-track {
+            height: 12px;
+            background: #111827;
+            border: 1px solid #334155;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #06b6d4, #3b82f6);
+            border-radius: 999px;
+        }
+
+        .target-actions {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .btn-small {
+            border: 0;
+            border-radius: 9px;
+            padding: 8px 10px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            padding: 28px;
+            color: #94a3b8;
+            text-align: center;
+            border: 1px dashed #334155;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.45);
+        }
+
+        .table-wrap {
+            overflow: auto;
+            border: 1px solid #374151;
+            border-radius: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #374151;
+            text-align: left;
+            font-size: 13px;
+            vertical-align: top;
+        }
+
+        th {
+            background: #111827;
+            color: #9ca3af;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .range-label {
+            display: flex;
+            justify-content: space-between;
+            color: #cbd5e1;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        input[type="range"] {
+            padding: 0;
+            accent-color: #22d3ee;
+        }
+
+        @media (max-width: 1100px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .target-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .summary-grid,
+            .grid-2,
+            .target-meta {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+
+            .topbar,
+            .filters-card,
+            .form-card,
+            .status,
+            .no-print {
+                display: none !important;
+            }
+
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+
+            .card,
+            .target-card,
+            .summary-box {
+                background: white;
+                color: black;
+                border: 1px solid #ddd;
+                box-shadow: none;
+                break-inside: avoid;
+            }
+
+            .target-body,
+            .target-head small,
+            .progress-top {
+                color: #333;
+            }
+
+            .meta {
+                background: white;
+                border: 1px solid #ddd;
+            }
+
+            .meta span {
+                color: #555;
+            }
+
+            .target-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="topbar no-print">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-logo" id="brandLogo">
+                    <span>🎯</span>
+                </div>
+
+                <div class="brand-text">
+                    <h1 id="brandTeamName">Target Perkembangan Atlet</h1>
+                    <p id="brandSchoolName">Sekolah / Tim</p>
+                    <small id="brandCoachName">Memuat akun...</small>
+                </div>
+            </div>
+
+            <div>
+                <a href="dashboard.html" class="btn btn-dark">← Dashboard</a>
+                <a href="analytics.html" class="btn btn-purple">📊 Analitik</a>
+                <a href="laporan.html" class="btn btn-cyan">🖨 Laporan</a>
+                <button class="btn btn-blue" onclick="loadAllData()">🔄 Muat</button>
+                <button class="btn btn-green" onclick="exportTargetCSV()">⬇ CSV</button>
+                <button class="btn btn-yellow" onclick="window.print()">🖨 Print</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="status" class="status">
+            Target perkembangan atlet siap. Setiap target tersimpan khusus untuk akun login saat ini.
+        </div>
+
+        <section class="card">
+            <div class="summary-grid">
+                <div class="summary-box">
+                    <span>Total Atlet</span>
+                    <strong id="sumAtlet">0</strong>
+                    <small>Atlet di akun ini</small>
+                </div>
+
+                <div class="summary-box">
+                    <span>Total Target</span>
+                    <strong id="sumTarget">0</strong>
+                    <small>Semua target</small>
+                </div>
+
+                <div class="summary-box">
+                    <span>Belum Mulai</span>
+                    <strong id="sumBelum">0</strong>
+                    <small>Status belum</small>
+                </div>
+
+                <div class="summary-box">
+                    <span>Proses</span>
+                    <strong id="sumProses">0</strong>
+                    <small>Sedang berjalan</small>
+                </div>
+
+                <div class="summary-box">
+                    <span>Selesai</span>
+                    <strong id="sumSelesai">0</strong>
+                    <small>Target tercapai</small>
+                </div>
+            </div>
+        </section>
+
+        <div class="layout">
+            <aside>
+                <section class="card form-card">
+                    <h3 id="formTitle">➕ Tambah Target Atlet</h3>
+
+                    <div class="info-box">
+                        Target bisa dipakai untuk memantau perkembangan atlet secara individu, misalnya teknik passing,
+                        stamina, disiplin, finishing, atau pemahaman taktik.
+                    </div>
+
+                    <input type="hidden" id="editId" value="">
+
+                    <div class="form-group">
+                        <label>Pilih Atlet</label>
+                        <select id="playerSelect" onchange="onPlayerChange()">
+                            <option value="">-- Pilih Atlet --</option>
+                        </select>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Nama</label>
+                            <input id="nama" placeholder="Nama atlet" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Kelas</label>
+                            <input id="kelas" placeholder="Kelas" readonly>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Kategori</label>
+                            <input id="kategori" placeholder="Kategori" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Aspek Target</label>
+                            <select id="aspek">
+                                <option value="Teknik">Teknik</option>
+                                <option value="Fisik">Fisik</option>
+                                <option value="Taktik">Taktik</option>
+                                <option value="Mental">Mental</option>
+                                <option value="Disiplin">Disiplin</option>
+                                <option value="Finishing">Finishing</option>
+                                <option value="Passing">Passing</option>
+                                <option value="Dribbling">Dribbling</option>
+                                <option value="Kiper">Kiper</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Target Latihan</label>
+                        <textarea id="target" placeholder="Contoh: mampu passing akurat 20 kali berturut-turut dengan kaki kanan dan kiri."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Deadline</label>
+                        <input type="date" id="deadline">
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="targetStatus">
+                                <option value="belum">Belum</option>
+                                <option value="proses">Proses</option>
+                                <option value="selesai">Selesai</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Progress</label>
+                            <div class="range-label">
+                                <span>0%</span>
+                                <b id="progressLabel">0%</b>
+                            </div>
+                            <input type="range" id="progress" min="0" max="100" value="0" oninput="updateProgressLabel()">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Catatan Pelatih</label>
+                        <textarea id="catatan" placeholder="Catatan perkembangan, kendala, atau evaluasi pelatih."></textarea>
+                    </div>
+
+                    <div>
+                        <button class="btn btn-green" onclick="saveTarget()">💾 Simpan Target</button>
+                        <button class="btn btn-dark" onclick="resetForm()">Reset</button>
+                    </div>
+                </section>
+            </aside>
+
+            <section>
+                <section class="card filters-card">
+                    <h3>🔎 Filter Target</h3>
+
+                    <div class="filter-grid">
+                        <div>
+                            <label>Cari</label>
+                            <input id="searchInput" placeholder="Cari nama / kelas / aspek / target..." oninput="renderTargets()">
+                        </div>
+
+                        <div>
+                            <label>Status</label>
+                            <select id="filterStatus" onchange="renderTargets()">
+                                <option value="semua">Semua</option>
+                                <option value="belum">Belum</option>
+                                <option value="proses">Proses</option>
+                                <option value="selesai">Selesai</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Kategori</label>
+                            <select id="filterKategori" onchange="renderTargets()">
+                                <option value="semua">Semua</option>
+                                <option value="junior">Junior</option>
+                                <option value="senior">Senior</option>
+                                <option value="-">Tanpa Kategori</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Aspek</label>
+                            <select id="filterAspek" onchange="renderTargets()">
+                                <option value="semua">Semua</option>
+                                <option value="Teknik">Teknik</option>
+                                <option value="Fisik">Fisik</option>
+                                <option value="Taktik">Taktik</option>
+                                <option value="Mental">Mental</option>
+                                <option value="Disiplin">Disiplin</option>
+                                <option value="Finishing">Finishing</option>
+                                <option value="Passing">Passing</option>
+                                <option value="Dribbling">Dribbling</option>
+                                <option value="Kiper">Kiper</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-red" onclick="resetFilter()">Reset</button>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <h3>🎯 Daftar Target</h3>
+                    <div id="targetGrid" class="target-grid">
+                        <div class="empty-state">Memuat target...</div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <h3>📋 Tabel Target</h3>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nama</th>
+                                    <th>Kelas</th>
+                                    <th>Kategori</th>
+                                    <th>Aspek</th>
+                                    <th>Target</th>
+                                    <th>Deadline</th>
+                                    <th>Status</th>
+                                    <th>Progress</th>
+                                    <th>Catatan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="targetTableBody">
+                                <tr>
+                                    <td colspan="9">Memuat data...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBcWiRPmz3T8dNZVNlZC6vOB0jmVFT2Aew",
+            authDomain: "futsal-taktik-rendirahadian.firebaseapp.com",
+            projectId: "futsal-taktik-rendirahadian",
+            storageBucket: "futsal-taktik-rendirahadian.firebasestorage.app",
+            messagingSenderId: "227357676622",
+            appId: "1:227357676622:web:83c11065c2f0521f269f1f"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        let currentUser = null;
+
+        let identity = {
+            teamName: "",
+            schoolName: "",
+            coachName: "",
+            locationText: "",
+            logoDataUrl: "",
+            logoUrl: ""
+        };
+
+        let players = [];
+        let targets = [];
+        let filteredTargets = [];
+
+        function el(id) {
+            return document.getElementById(id);
+        }
+
+        function clean(v) {
+            return String(v || "").trim();
+        }
+
+        function limitText(v, max) {
+            return clean(v).slice(0, max);
+        }
+
+        function esc(v) {
+            return String(v ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function csv(v) {
+            return '"' + String(v ?? "").replace(/"/g, '""') + '"';
+        }
+
+        function setStatus(text, type = "info") {
+            const box = el("status");
+            box.className = "status " + type;
+            box.innerText = text;
+        }
+
+        function today() {
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function normalizeKategori(value) {
+            const v = String(value || "").toLowerCase();
+
+            if (v === "junior") return "junior";
+            if (v === "senior") return "senior";
+
+            return "-";
+        }
+
+        function normalizeStatus(value) {
+            const v = String(value || "").toLowerCase();
+
+            if (v === "belum") return "belum";
+            if (v === "proses") return "proses";
+            if (v === "selesai") return "selesai";
+
+            return "belum";
+        }
+
+        function safeId() {
+            return "target_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+        }
+
+        auth.onAuthStateChanged(async function(user) {
+            if (!user) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            currentUser = user;
+            el("deadline").value = today();
+            await loadAllData();
+        });
+
+        async function loadAllData() {
+            try {
+                setStatus("Memuat target perkembangan...", "info");
+
+                await loadIdentity();
+                await loadPlayers();
+                await loadTargets();
+
+                fillPlayerSelect();
+                renderTargets();
+
+                setStatus("✅ Target perkembangan berhasil dimuat.", "success");
+            } catch (error) {
+                console.error(error);
+                setStatus("❌ Gagal memuat target: " + error.message, "error");
+            }
+        }
+
+        async function loadIdentity() {
+            try {
+                const localRaw = localStorage.getItem("futsalpro_identity_" + currentUser.uid);
+
+                if (localRaw) {
+                    identity = { ...identity, ...JSON.parse(localRaw) };
+                } else {
+                    const oldRaw = localStorage.getItem("futsalpro_identity");
+                    if (oldRaw) {
+                        identity = { ...identity, ...JSON.parse(oldRaw) };
+                    }
+                }
+
+                const doc = await db
+                    .collection("users")
+                    .doc(currentUser.uid)
+                    .collection("settings")
+                    .doc("profile")
+                    .get();
+
+                if (doc.exists) {
+                    identity = { ...identity, ...doc.data() };
+                    localStorage.setItem("futsalpro_identity_" + currentUser.uid, JSON.stringify(identity));
+                    localStorage.setItem("futsalpro_identity", JSON.stringify(identity));
+                }
+
+                renderBrand();
+            } catch (error) {
+                console.warn("Identitas gagal dimuat:", error);
+                renderBrand();
+            }
+        }
+
+        function renderBrand() {
+            const logo = identity.logoDataUrl || identity.logoUrl || "";
+
+            el("brandTeamName").innerText = identity.teamName || "Target Perkembangan Atlet";
+            el("brandSchoolName").innerText = identity.schoolName || "Sekolah / Tim";
+            el("brandCoachName").innerText = (identity.coachName || currentUser.email || "Pelatih") + (identity.locationText ? " • " + identity.locationText : "");
+
+            if (logo) {
+                el("brandLogo").innerHTML = '<img src="' + logo + '" alt="Logo">';
+            } else {
+                el("brandLogo").innerHTML = "<span>🎯</span>";
+            }
+        }
+
+        async function loadPlayers() {
+            const snap = await db
+                .collection("users")
+                .doc(currentUser.uid)
+                .collection("players")
+                .orderBy("nama", "asc")
+                .limit(5000)
+                .get();
+
+            players = [];
+
+            snap.forEach(doc => {
+                const d = doc.data();
+
+                if (!d || !d.nama) return;
+
+                players.push({
+                    id: d.id || doc.id,
+                    nama: d.nama || "",
+                    kelas: d.kelas || "-",
+                    jenjang: d.jenjang || "-",
+                    kategori: normalizeKategori(d.kategori),
+                    posisi: d.posisi || "-",
+                    nomor: d.nomor || ""
+                });
+            });
+        }
+
+        async function loadTargets() {
+            const snap = await db
+                .collection("users")
+                .doc(currentUser.uid)
+                .collection("targets")
+                .limit(5000)
+                .get();
+
+            targets = [];
+
+            snap.forEach(doc => {
+                const d = doc.data();
+
+                if (!d || !d.nama) return;
+
+                targets.push({
+                    docId: doc.id,
+                    id: d.id || doc.id,
+                    playerId: d.playerId || "-",
+                    nama: d.nama || "-",
+                    kelas: d.kelas || "-",
+                    kategori: normalizeKategori(d.kategori),
+                    aspek: d.aspek || "Teknik",
+                    target: d.target || "-",
+                    deadline: d.deadline || "-",
+                    status: normalizeStatus(d.status),
+                    progress: Number(d.progress) || 0,
+                    catatan: d.catatan || "",
+                    updatedAtLocal: d.updatedAtLocal || "",
+                    selesaiAtLocal: d.selesaiAtLocal || ""
+                });
+            });
+
+            targets.sort((a, b) => {
+                const s = String(a.status).localeCompare(String(b.status));
+                if (s !== 0) return s;
+                return String(a.deadline).localeCompare(String(b.deadline));
+            });
+        }
+
+        function fillPlayerSelect() {
+            const select = el("playerSelect");
+
+            if (!players.length) {
+                select.innerHTML = '<option value="">Belum ada atlet</option>';
+                return;
+            }
+
+            select.innerHTML = '<option value="">-- Pilih Atlet --</option>' + players.map(p => {
+                return `<option value="${esc(p.id)}">${esc(p.nama)} • ${esc(p.kelas)} • ${esc(p.kategori)}</option>`;
+            }).join("");
+        }
+
+        function onPlayerChange() {
+            const playerId = el("playerSelect").value;
+            const p = players.find(x => x.id === playerId);
+
+            if (!p) {
+                el("nama").value = "";
+                el("kelas").value = "";
+                el("kategori").value = "";
+                return;
+            }
+
+            el("nama").value = p.nama || "";
+            el("kelas").value = p.kelas || "-";
+            el("kategori").value = p.kategori || "-";
+        }
+
+        function updateProgressLabel() {
+            el("progressLabel").innerText = Number(el("progress").value || 0) + "%";
+        }
+
+        function validateForm() {
+            if (!el("playerSelect").value) {
+                alert("Pilih atlet terlebih dahulu.");
+                return false;
+            }
+
+            if (!clean(el("target").value)) {
+                alert("Target latihan wajib diisi.");
+                return false;
+            }
+
+            if (!clean(el("deadline").value)) {
+                alert("Deadline wajib diisi.");
+                return false;
+            }
+
+            return true;
+        }
+
+        function buildTargetData(id, oldCreatedAt = false) {
+            const playerId = el("playerSelect").value;
+            const p = players.find(x => x.id === playerId);
+
+            const status = normalizeStatus(el("targetStatus").value);
+            const progress = Math.max(0, Math.min(100, Number(el("progress").value) || 0));
+
+            const data = {
+                id: id,
+                playerId: playerId,
+                nama: limitText(p ? p.nama : el("nama").value, 150),
+                kelas: limitText(p ? p.kelas : el("kelas").value, 50),
+                kategori: normalizeKategori(p ? p.kategori : el("kategori").value),
+                aspek: limitText(el("aspek").value || "Teknik", 80),
+                target: limitText(el("target").value, 3000),
+                deadline: limitText(el("deadline").value || today(), 30),
+                status: status,
+                progress: progress,
+                catatan: limitText(el("catatan").value, 3000),
+                updatedAtLocal: new Date().toISOString(),
+                selesaiAtLocal: status === "selesai" ? new Date().toISOString() : "",
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            if (!oldCreatedAt) {
+                data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+            }
+
+            return data;
+        }
+
+        async function saveTarget() {
+            if (!validateForm()) return;
+
+            try {
+                setStatus("Menyimpan target...", "info");
+
+                const editId = el("editId").value;
+                const id = editId || safeId();
+                const ref = db
+                    .collection("users")
+                    .doc(currentUser.uid)
+                    .collection("targets")
+                    .doc(id);
+
+                const old = await ref.get();
+                const data = buildTargetData(id, old.exists);
+
+                await ref.set(data, { merge: true });
+
+                await audit(
+                    editId ? "UPDATE_TARGET" : "CREATE_TARGET",
+                    "targets",
+                    id,
+                    (editId ? "Memperbarui" : "Membuat") + " target " + data.aspek + " untuk " + data.nama
+                );
+
+                resetForm();
+                await loadTargets();
+                renderTargets();
+
+                setStatus("✅ Target berhasil disimpan.", "success");
+                alert("✅ Target berhasil disimpan.");
+            } catch (error) {
+                console.error(error);
+                setStatus("❌ Gagal simpan target: " + error.message, "error");
+                alert("Gagal simpan target: " + error.message);
+            }
+        }
+
+        function editTarget(id) {
+            const t = targets.find(x => x.id === id || x.docId === id);
+            if (!t) return;
+
+            el("formTitle").innerText = "✏️ Edit Target Atlet";
+            el("editId").value = t.id;
+            el("playerSelect").value = t.playerId;
+            el("nama").value = t.nama;
+            el("kelas").value = t.kelas;
+            el("kategori").value = t.kategori;
+            el("aspek").value = t.aspek;
+            el("target").value = t.target;
+            el("deadline").value = t.deadline;
+            el("targetStatus").value = t.status;
+            el("progress").value = t.progress;
+            el("catatan").value = t.catatan || "";
+            updateProgressLabel();
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        async function updateTargetStatus(id, status) {
+            const t = targets.find(x => x.id === id || x.docId === id);
+            if (!t) return;
+
+            try {
+                const ref = db
+                    .collection("users")
+                    .doc(currentUser.uid)
+                    .collection("targets")
+                    .doc(t.id);
+
+                const newProgress = status === "selesai" ? 100 : t.progress;
+
+                await ref.set({
+                    id: t.id,
+                    playerId: t.playerId,
+                    nama: t.nama,
+                    kelas: t.kelas,
+                    kategori: normalizeKategori(t.kategori),
+                    aspek: t.aspek,
+                    target: t.target,
+                    deadline: t.deadline,
+                    status: normalizeStatus(status),
+                    progress: newProgress,
+                    catatan: t.catatan || "",
+                    updatedAtLocal: new Date().toISOString(),
+                    selesaiAtLocal: status === "selesai" ? new Date().toISOString() : "",
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+
+                await audit("UPDATE_TARGET_STATUS", "targets", t.id, "Mengubah status target menjadi " + status);
+
+                await loadTargets();
+                renderTargets();
+                setStatus("✅ Status target diperbarui.", "success");
+            } catch (error) {
+                alert("Gagal update status: " + error.message);
+                setStatus("❌ Gagal update status.", "error");
+            }
+        }
+
+        async function deleteTarget(id) {
+            const t = targets.find(x => x.id === id || x.docId === id);
+            if (!t) return;
+
+            if (!confirm("Hapus target untuk " + t.nama + "?")) return;
+
+            try {
+                await db
+                    .collection("users")
+                    .doc(currentUser.uid)
+                    .collection("targets")
+                    .doc(t.id)
+                    .delete();
+
+                await audit("DELETE_TARGET", "targets", t.id, "Menghapus target " + t.aspek + " milik " + t.nama);
+
+                await loadTargets();
+                renderTargets();
+
+                setStatus("✅ Target berhasil dihapus.", "success");
+            } catch (error) {
+                alert("Gagal hapus target: " + error.message);
+                setStatus("❌ Gagal hapus target.", "error");
+            }
+        }
+
+        function resetForm() {
+            el("formTitle").innerText = "➕ Tambah Target Atlet";
+            el("editId").value = "";
+            el("playerSelect").value = "";
+            el("nama").value = "";
+            el("kelas").value = "";
+            el("kategori").value = "";
+            el("aspek").value = "Teknik";
+            el("target").value = "";
+            el("deadline").value = today();
+            el("targetStatus").value = "belum";
+            el("progress").value = 0;
+            el("catatan").value = "";
+            updateProgressLabel();
+        }
+
+        function getFilteredTargets() {
+            const q = clean(el("searchInput").value).toLowerCase();
+            const status = el("filterStatus").value;
+            const kategori = el("filterKategori").value;
+            const aspek = el("filterAspek").value;
+
+            return targets.filter(t => {
+                const text = [t.nama, t.kelas, t.kategori, t.aspek, t.target, t.catatan].join(" ").toLowerCase();
+
+                if (q && !text.includes(q)) return false;
+                if (status !== "semua" && t.status !== status) return false;
+                if (kategori !== "semua" && t.kategori !== kategori) return false;
+                if (aspek !== "semua" && t.aspek !== aspek) return false;
+
+                return true;
+            });
+        }
+
+        function renderTargets() {
+            filteredTargets = getFilteredTargets();
+            renderSummary();
+            renderTargetCards();
+            renderTargetTable();
+        }
+
+        function renderSummary() {
+            el("sumAtlet").innerText = players.length;
+            el("sumTarget").innerText = targets.length;
+            el("sumBelum").innerText = targets.filter(t => t.status === "belum").length;
+            el("sumProses").innerText = targets.filter(t => t.status === "proses").length;
+            el("sumSelesai").innerText = targets.filter(t => t.status === "selesai").length;
+        }
+
+        function statusClass(status) {
+            if (status === "selesai") return "status-selesai";
+            if (status === "proses") return "status-proses";
+            return "status-belum";
+        }
+
+        function kategoriClass(kategori) {
+            if (kategori === "junior") return "kategori-junior";
+            if (kategori === "senior") return "kategori-senior";
+            return "kategori-kosong";
+        }
+
+        function renderTargetCards() {
+            const grid = el("targetGrid");
+
+            if (!filteredTargets.length) {
+                grid.innerHTML = '<div class="empty-state">Belum ada target yang cocok dengan filter.</div>';
+                return;
+            }
+
+            grid.innerHTML = filteredTargets.map(t => `
+                <article class="target-card">
+                    <div class="target-head">
+                        <div>
+                            <h4>${esc(t.nama)}</h4>
+                            <small>${esc(t.kelas)} • ${esc(t.aspek)}</small>
+                        </div>
+
+                        <span class="pill ${statusClass(t.status)}">${esc(t.status.toUpperCase())}</span>
+                    </div>
+
+                    <div class="target-body">
+                        <b>Target:</b><br>
+                        ${esc(t.target)}
+                    </div>
+
+                    <div class="target-meta">
+                        <div class="meta">
+                            <span>Kategori</span>
+                            <b><span class="pill ${kategoriClass(t.kategori)}">${esc(t.kategori)}</span></b>
+                        </div>
+
+                        <div class="meta">
+                            <span>Deadline</span>
+                            <b>${esc(t.deadline)}</b>
+                        </div>
+
+                        <div class="meta">
+                            <span>Progress</span>
+                            <b>${Number(t.progress) || 0}%</b>
+                        </div>
+                    </div>
+
+                    <div class="progress-wrap">
+                        <div class="progress-top">
+                            <span>Progress Target</span>
+                            <b>${Number(t.progress) || 0}%</b>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width:${Number(t.progress) || 0}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="target-body">
+                        <b>Catatan:</b><br>
+                        ${esc(t.catatan || "-")}
+                    </div>
+
+                    <div class="target-actions no-print">
+                        <button class="btn-small btn-blue" onclick="editTarget('${esc(t.id)}')">Edit</button>
+                        <button class="btn-small btn-yellow" onclick="updateTargetStatus('${esc(t.id)}','proses')">Proses</button>
+                        <button class="btn-small btn-green" onclick="updateTargetStatus('${esc(t.id)}','selesai')">Selesai</button>
+                        <button class="btn-small btn-red" onclick="deleteTarget('${esc(t.id)}')">Hapus</button>
+                    </div>
+                </article>
+            `).join("");
+        }
+
+        function renderTargetTable() {
+            const tbody = el("targetTableBody");
+
+            if (!filteredTargets.length) {
+                tbody.innerHTML = '<tr><td colspan="9">Belum ada target.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filteredTargets.map(t => `
+                <tr>
+                    <td><b>${esc(t.nama)}</b></td>
+                    <td>${esc(t.kelas)}</td>
+                    <td><span class="pill ${kategoriClass(t.kategori)}">${esc(t.kategori)}</span></td>
+                    <td>${esc(t.aspek)}</td>
+                    <td>${esc(t.target)}</td>
+                    <td>${esc(t.deadline)}</td>
+                    <td><span class="pill ${statusClass(t.status)}">${esc(t.status)}</span></td>
+                    <td>${Number(t.progress) || 0}%</td>
+                    <td>${esc(t.catatan || "-")}</td>
+                </tr>
+            `).join("");
+        }
+
+        function resetFilter() {
+            el("searchInput").value = "";
+            el("filterStatus").value = "semua";
+            el("filterKategori").value = "semua";
+            el("filterAspek").value = "semua";
+            renderTargets();
+        }
+
+        async function exportTargetCSV() {
+            if (!filteredTargets.length) {
+                alert("Tidak ada target untuk diexport.");
+                return;
+            }
+
+            const head = [
+                "Nama",
+                "Kelas",
+                "Kategori",
+                "Aspek",
+                "Target",
+                "Deadline",
+                "Status",
+                "Progress",
+                "Catatan"
+            ];
+
+            const rows = filteredTargets.map(t => [
+                t.nama,
+                t.kelas,
+                t.kategori,
+                t.aspek,
+                t.target,
+                t.deadline,
+                t.status,
+                (Number(t.progress) || 0) + "%",
+                t.catatan || ""
+            ]);
+
+            download("Target_Perkembangan_FutsalPro.csv", [head, ...rows].map(r => r.map(csv).join(",")).join("\n"), "text/csv");
+
+            await audit("EXPORT_TARGET_CSV", "targets", "-", "Export target perkembangan ke CSV");
+        }
+
+        function download(name, content, mime) {
+            const blob = new Blob([content], { type: mime + ";charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+
+            a.href = url;
+            a.download = name;
+
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+
+            URL.revokeObjectURL(url);
+        }
+
+        async function audit(action, entity, id, detail) {
+            try {
+                await db.collection("users").doc(currentUser.uid).collection("audit_logs").add({
+                    action: action,
+                    entity: entity,
+                    entityId: id || "-",
+                    detail: detail || "-",
+                    actorEmail: currentUser.email || "-",
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    createdAtLocal: new Date().toISOString()
+                });
+            } catch (error) {
+                console.warn("Audit gagal:", error);
+            }
+        }
+
+        updateProgressLabel();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FutsalPro Premium</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <style>
+        .prod-dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .prod-summary-card {
+            background:
+                radial-gradient(circle at top left, rgba(34,211,238,0.12), transparent 34%),
+                rgba(31,41,55,0.92);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 0 14px 35px rgba(0,0,0,0.22);
+            min-height: 104px;
+        }
+
+        .prod-summary-card span {
+            display: block;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .prod-summary-card strong {
+            display: block;
+            color: white;
+            font-size: 26px;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        .prod-summary-card small {
+            display: block;
+            color: #cbd5e1;
+            margin-top: 6px;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .prod-menu-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .prod-menu-card {
+            text-decoration: none;
+            color: white;
+            background:
+                radial-gradient(circle at top left, rgba(59,130,246,0.14), transparent 34%),
+                rgba(31,41,55,0.88);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px;
+            padding: 18px;
+            display: block;
+            transition: 0.2s;
+            min-height: 138px;
+        }
+
+        .prod-menu-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(34,211,238,0.28);
+            box-shadow: 0 14px 40px rgba(0,0,0,0.28);
+        }
+
+        .prod-menu-card .big-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .prod-menu-card h3 {
+            font-size: 17px;
+            margin-bottom: 6px;
+        }
+
+        .prod-menu-card p {
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .prod-program-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .prod-program-filter {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .prod-program-filter button {
+            border: 0;
+            border-radius: 999px;
+            padding: 9px 12px;
+            background: rgba(255,255,255,0.06);
+            color: #cbd5e1;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .prod-program-filter button.active {
+            background: linear-gradient(90deg, #06b6d4, #3b82f6);
+            color: white;
+        }
+
+        .program-card .template-box p {
+            margin-bottom: 8px;
+        }
+
+        .dashboard-brand-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 18px;
+            display: block;
+        }
+
+        .logout-text-btn {
+            min-width: 112px;
+        }
+
+        .dashboard-view,
+        .program-view,
+        .atlet-view,
+        .rapor-view {
+            width: 100%;
+        }
+
+        .tab-item.link-tab {
+            text-decoration: none;
+        }
+
+        .small-muted {
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 1100px) {
+            .prod-dashboard-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .prod-menu-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 720px) {
+            .prod-dashboard-grid,
+            .prod-menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+    <header class="top-bar">
+        <div class="container-width header-flex">
+            <div class="profile-section">
+                <div class="logo-mini" id="dashboardLogoBox">
+                    <svg viewBox="0 0 100 110" fill="none">
+                        <path d="M50 105C50 105 95 90 95 30V15L50 5L5 15V30C5 90 50 105 50 105Z" stroke="#FBBF24" stroke-width="8" fill="none"/>
+                        <path d="M30 40 L40 50 L50 35 L60 50 L70 40" stroke="#FBBF24" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <text x="50" y="75" text-anchor="middle" fill="#FBBF24" font-weight="bold" font-family="Arial" font-size="28">FP</text>
+                        <text x="50" y="95" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-family="Arial" font-size="16">PRO</text>
+                    </svg>
+                </div>
+
+                <div class="user-info">
+                    <h2 id="dashboardUserTitle">Memuat User...</h2>
+                    <div class="badges">
+                        <span class="badge active">⚡ ACTIVE</span>
+                        <span class="badge saved">☁ User Cloud</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <a href="identitas.html" class="btn-save-top" style="text-decoration:none;">🏫 <span class="desktop-text">IDENTITAS</span></a>
+                <a href="barcode.html" class="btn-save-top" style="text-decoration:none;">🎫 <span class="desktop-text">BARCODE</span></a>
+                <button class="btn-save-top" onclick="simpanKeCloud()">💾 <span class="desktop-text">SIMPAN</span></button>
+                <button onclick="logout()" class="btn-save-top logout-text-btn" title="Keluar">🚪 <span class="desktop-text">LOGOUT</span></button>
+            </div>
+        </div>
+    </header>
+
+    <div class="nav-container">
+        <nav class="tab-menu container-width">
+            <button id="tab-dashboard" class="tab-item active" onclick="bukaTab('dashboard')">
+                <span class="icon">🏠</span> DASHBOARD
+            </button>
+
+            <button id="tab-prog" class="tab-item" onclick="bukaTab('prog')">
+                <span class="icon">📅</span> PROGRAM
+            </button>
+
+            <button id="tab-atlet" class="tab-item" onclick="bukaTab('atlet')">
+                <span class="icon">👥</span> ATLET
+            </button>
+
+            <a href="taktik.html" id="tab-taktik" class="tab-item link-tab">
+                <span class="icon">⚔️</span> TAKTIK
+            </a>
+
+            <button id="tab-rapor" class="tab-item" onclick="bukaTab('rapor')">
+                <span class="icon">📋</span> RAPOR
+            </button>
+
+            <a href="identitas.html" class="tab-item link-tab">
+                <span class="icon">🏫</span> IDENTITAS
+            </a>
+
+            <a href="barcode.html" class="tab-item link-tab">
+                <span class="icon">🎫</span> BARCODE
+            </a>
+
+            <a href="analytics.html" class="tab-item link-tab">
+                <span class="icon">📊</span> ANALITIK
+            </a>
+
+            <a href="laporan.html" class="tab-item link-tab">
+                <span class="icon">🖨</span> LAPORAN
+            </a>
+
+            <a href="absensi.html" class="tab-item link-tab">
+                <span class="icon">✅</span> ABSENSI
+            </a>
+
+            <a href="target.html" class="tab-item link-tab">
+                <span class="icon">🎯</span> TARGET
+            </a>
+
+            <a href="riwayat.html" class="tab-item link-tab">
+                <span class="icon">🛡</span> RIWAYAT
+            </a>
+        </nav>
+    </div>
+
+    <div class="content-area container-width">
+
+        <!-- VIEW DASHBOARD: KHUSUS RINGKASAN DAN KARTU MENU -->
+        <div id="view-dashboard" class="fade-in dashboard-view">
+            <div class="prod-dashboard-grid">
+                <div class="prod-summary-card">
+                    <span>Total Atlet</span>
+                    <strong id="summaryAtlet">0</strong>
+                    <small>Data dari akun login saat ini</small>
+                </div>
+
+                <div class="prod-summary-card">
+                    <span>Total Rapor</span>
+                    <strong id="summaryTotal">0</strong>
+                    <small>Jumlah data penilaian</small>
+                </div>
+
+                <div class="prod-summary-card">
+                    <span>Rata-rata Tim</span>
+                    <strong id="summaryRata">0</strong>
+                    <small>Rata-rata semua nilai</small>
+                </div>
+
+                <div class="prod-summary-card">
+                    <span>Pemain Terbaik</span>
+                    <strong id="summaryBest" style="font-size:18px;">-</strong>
+                    <small>Berdasarkan nilai tertinggi</small>
+                </div>
+
+                <div class="prod-summary-card">
+                    <span>Sesi Absensi</span>
+                    <strong id="summaryAbsensiSesi">0</strong>
+                    <small>Data dari attendance_sessions</small>
+                </div>
+
+                <div class="prod-summary-card">
+                    <span>Persentase Hadir</span>
+                    <strong id="summaryPersenHadir">0%</strong>
+                    <small>Hadir dibanding total catatan</small>
+                </div>
+            </div>
+
+            <div class="program-card premium-info-card">
+                <div class="card-header-strategy">
+                    <div class="card-title-strategy">🚀 Dashboard Utama FutsalPro</div>
+                    <span class="premium-pill">MENU UTAMA</span>
+                </div>
+
+                <p class="coach-narasi">
+                    Halaman ini khusus untuk ringkasan dan kartu menu. Program latihan sudah dipisahkan ke menu
+                    <b>PROGRAM</b>, sehingga tidak lagi tumpang tindih dengan dashboard.
+                </p>
+            </div>
+
+            <div class="prod-menu-grid">
+                <a href="identitas.html" class="prod-menu-card">
+                    <div class="big-icon">🏫</div>
+                    <h3>Identitas Tim</h3>
+                    <p>Atur nama sekolah, nama tim, pelatih, alamat singkat, slogan, dan logo.</p>
+                </a>
+
+                <a href="barcode.html" class="prod-menu-card">
+                    <div class="big-icon">🎫</div>
+                    <h3>Kartu Barcode</h3>
+                    <p>Cetak kartu barcode premium untuk scan absensi atlet setiap sesi latihan.</p>
+                </a>
+
+                <a href="absensi.html" class="prod-menu-card">
+                    <div class="big-icon">✅</div>
+                    <h3>Absensi Produksi</h3>
+                    <p>Absensi manual dan scan barcode. Scan ganda per sesi otomatis ditolak.</p>
+                </a>
+
+                <a href="laporan.html" class="prod-menu-card">
+                    <div class="big-icon">🖨</div>
+                    <h3>Laporan / PDF</h3>
+                    <p>Cetak laporan nilai dan absensi bulanan, triwulan, semester, dan tahunan.</p>
+                </a>
+
+                <a href="analytics.html" class="prod-menu-card">
+                    <div class="big-icon">📊</div>
+                    <h3>Analitik</h3>
+                    <p>Lihat performa tim, pemain terbaik, rata-rata nilai, dan tren perkembangan.</p>
+                </a>
+
+                <a href="target.html" class="prod-menu-card">
+                    <div class="big-icon">🎯</div>
+                    <h3>Target Atlet</h3>
+                    <p>Buat target latihan individu dan pantau progres setiap atlet.</p>
+                </a>
+
+                <a href="riwayat.html" class="prod-menu-card">
+                    <div class="big-icon">🛡</div>
+                    <h3>Riwayat Data</h3>
+                    <p>Lihat riwayat perubahan penting untuk keamanan penggunaan jangka panjang.</p>
+                </a>
+
+                <a href="taktik.html" class="prod-menu-card">
+                    <div class="big-icon">⚔️</div>
+                    <h3>Papan Taktik</h3>
+                    <p>Papan taktik premium, responsif, bisa simpan cloud dan export gambar.</p>
+                </a>
+
+                <a href="superadmin.html" class="prod-menu-card">
+                    <div class="big-icon">SA</div>
+                    <h3>Super Admin</h3>
+                    <p>Buat akun sekolah atau pelatih baru dan kelola akses pengguna.</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- VIEW PROGRAM: KHUSUS PROGRAM LATIHAN SAJA -->
+        <div id="view-prog" class="fade-in program-view" style="display:none;">
+            <div class="program-card premium-info-card">
+                <div class="card-header-strategy">
+                    <div class="card-title-strategy">📅 Program Latihan Futsal 24 Pertemuan</div>
+                    <span class="premium-pill">6 BULAN</span>
+                </div>
+
+                <p class="coach-narasi">
+                    Menu ini khusus untuk program latihan saja. Total program 24 pertemuan, dihitung 6 bulan,
+                    setiap bulan berisi 4 pertemuan.
+                </p>
+            </div>
+
+            <div class="program-card">
+                <div class="prod-program-toolbar">
+                    <div>
+                        <div class="card-title-strategy">📌 Filter Program Latihan</div>
+                        <small class="small-muted">Pilih bulan untuk melihat program latihan tertentu.</small>
+                    </div>
+
+                    <div class="prod-program-filter" id="programFilterButtons">
+                        <button class="active" onclick="filterProgramLatihan('semua', this)">Semua</button>
+                        <button onclick="filterProgramLatihan(1, this)">Bulan 1</button>
+                        <button onclick="filterProgramLatihan(2, this)">Bulan 2</button>
+                        <button onclick="filterProgramLatihan(3, this)">Bulan 3</button>
+                        <button onclick="filterProgramLatihan(4, this)">Bulan 4</button>
+                        <button onclick="filterProgramLatihan(5, this)">Bulan 5</button>
+                        <button onclick="filterProgramLatihan(6, this)">Bulan 6</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="programLatihanGrid" class="grid-layout"></div>
+        </div>
+
+        <!-- VIEW ATLET -->
+        <div id="view-atlet" style="display: none;" class="fade-in atlet-view">
+            <div id="playerStatus" class="save-status info">
+                Data atlet akan tersimpan khusus di akun login saat ini.
+            </div>
+
+            <div class="grid-layout-atlet">
+                <div class="program-card">
+                    <div class="card-header-strategy">
+                        <div class="card-title-strategy" id="judulFormAtlet">➕ Tambah Atlet / Siswa Manual</div>
+                    </div>
+
+                    <input type="hidden" id="playerEditId" value="">
+
+                    <div class="input-group-rapor">
+                        <label>👤 Nama Atlet / Siswa <span style="color:#f87171;">*</span></label>
+                        <input type="text" class="input-dark" id="playerNama" placeholder="Wajib diisi, contoh: Ahmad Futsal">
+                        <small class="small-muted">Hanya nama yang wajib diisi. Data lain boleh kosong dan bisa diedit nanti.</small>
+                    </div>
+
+                    <div class="input-group-rapor">
+                        <label>🏫 Kelas / Rombel</label>
+                        <input type="text" class="input-dark" id="playerKelas" placeholder="Opsional, contoh: 1B, 2A, 3C, 7A, X IPA 1">
+                    </div>
+
+                    <div class="input-group-rapor">
+                        <label>🎓 Jenjang</label>
+                        <select class="input-dark" id="playerJenjang">
+                            <option value="-">-</option>
+                            <option value="SD">SD</option>
+                            <option value="SMP">SMP</option>
+                            <option value="SMA">SMA</option>
+                            <option value="UMUM">UMUM</option>
+                            <option value="AKADEMI">AKADEMI</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group-rapor">
+                        <label>🌪 Kategori</label>
+                        <select class="input-dark" id="playerKategori">
+                            <option value="auto">Otomatis dari kelas</option>
+                            <option value="junior">Junior</option>
+                            <option value="senior">Senior</option>
+                            <option value="-">-</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group-rapor">
+                        <label>📍 Posisi Default</label>
+                        <select class="input-dark" id="playerPosisi">
+                            <option value="-">-</option>
+                            <option>Anchor</option>
+                            <option>Flank</option>
+                            <option selected>Pivot</option>
+                            <option>Kiper</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group-rapor">
+                        <label>🔢 Nomor Punggung</label>
+                        <input type="text" class="input-dark" id="playerNomor" placeholder="Opsional">
+                    </div>
+
+                    <div class="action-grid premium-actions">
+                        <button class="btn-action green full-width" id="btnSimpanAtlet" onclick="tambahAtletManual()">💾 SIMPAN ATLET</button>
+                        <button class="btn-action dark full-width" id="btnBatalEditAtlet" onclick="batalEditAtlet()" style="display:none;">BATAL EDIT</button>
+                    </div>
+                </div>
+
+                <div class="program-card">
+                    <div class="card-header-strategy">
+                        <div class="card-title-strategy">📥 Upload Massal Atlet / Siswa</div>
+                        <span class="premium-pill">CSV</span>
+                    </div>
+
+                    <div class="template-box">
+                        <p>Upload file CSV. Yang wajib diisi hanya kolom:</p>
+                        <code>nama</code>
+                        <p>Kolom lain boleh dikosongkan. Format lengkap:</p>
+                        <code>nama,kelas,jenjang,kategori,posisi,nomor</code>
+                    </div>
+
+                    <div class="action-grid premium-actions">
+                        <button class="btn-action cyan" onclick="downloadTemplateAtlet()">⬇ Template CSV</button>
+                        <button class="btn-action blue" onclick="document.getElementById('fileAtletCSV').click()">📤 Upload CSV</button>
+                        <button class="btn-action violet" onclick="backupAtlet()">☁ Backup Atlet</button>
+                        <button class="btn-action red" onclick="document.getElementById('fileAtletBackup').click()">♻ Restore Atlet</button>
+                    </div>
+
+                    <input type="file" id="fileAtletCSV" accept=".csv,text/csv" style="display: none;" onchange="importAtletMassal(this)">
+                    <input type="file" id="fileAtletBackup" accept=".json" style="display: none;" onchange="restoreAtlet(this)">
+
+                    <div class="warning-box">
+                        <strong>Contoh isi CSV minimal:</strong>
+                        <pre>nama
+Ahmad Futsal
+Budi Kiper
+Candra Flank</pre>
+
+                        <strong>Contoh isi CSV lengkap:</strong>
+                        <pre>nama,kelas,jenjang,kategori,posisi,nomor
+Ahmad Futsal,1B,SD,,Pivot,10
+Budi Kiper,2A,SD,,Kiper,1
+Candra Flank,3C,SD,,Flank,8</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="program-card">
+                <div class="card-header-strategy">
+                    <div>
+                        <div class="card-title-strategy">👥 Daftar Atlet / Siswa Akun Ini</div>
+                        <small class="small-muted">Klik Edit untuk mengubah data atlet satu per satu.</small>
+                    </div>
+
+                    <div class="table-actions">
+                        <button class="btn-reset" onclick="muatAtletDariCloud()">🔄 Muat Ulang</button>
+                        <button class="btn-reset danger" onclick="hapusSemuaAtlet()">🗑 Hapus Semua</button>
+                    </div>
+                </div>
+
+                <div class="filter-row">
+                    <input type="text" class="input-dark" id="searchAtletTable" placeholder="Cari nama / kelas / rombel..." oninput="renderAtletTable()">
+
+                    <select class="input-dark" id="filterAtletKategori" onchange="renderAtletTable()">
+                        <option value="semua">Semua Kategori</option>
+                        <option value="junior">Junior</option>
+                        <option value="senior">Senior</option>
+                        <option value="-">Tanpa Kategori</option>
+                    </select>
+
+                    <select class="input-dark" id="filterAtletJenjang" onchange="renderAtletTable()">
+                        <option value="semua">Semua Jenjang</option>
+                        <option value="SD">SD</option>
+                        <option value="SMP">SMP</option>
+                        <option value="SMA">SMA</option>
+                        <option value="UMUM">UMUM</option>
+                        <option value="AKADEMI">AKADEMI</option>
+                        <option value="-">Tanpa Jenjang</option>
+                    </select>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="premium-table">
+                        <thead>
+                            <tr>
+                                <th>Nama</th>
+                                <th>Kelas/Rombel</th>
+                                <th>Jenjang</th>
+                                <th>Kategori</th>
+                                <th>Posisi</th>
+                                <th>No</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="atletTableBody">
+                            <tr>
+                                <td colspan="7" class="table-empty">Belum ada atlet. Tambahkan manual atau upload CSV.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW RAPOR -->
+        <div id="view-rapor" style="display: none;" class="fade-in rapor-view">
+            <div id="saveStatus" class="save-status info">
+                Siap. Pilih atlet, isi nilai, lalu klik SIMPAN.
+            </div>
+
+            <div class="grid-layout-rapor">
+                <div class="rapor-sidebar">
+                    <div class="program-card">
+                        <div class="input-group-rapor">
+                            <label>🗓️ TANGGAL PENILAIAN</label>
+                            <input type="date" class="input-dark" id="inputTanggal">
+                        </div>
+
+                        <div class="input-group-rapor">
+                            <label>🔎 CARI ATLET / SISWA</label>
+                            <input type="text" class="input-dark" id="searchPemain" placeholder="Ketik nama / kelas / jenjang...">
+                            <small id="jumlahPemainTampil" class="small-muted">0 atlet tampil</small>
+                        </div>
+
+                        <div class="filter-controls">
+                            <label>🌪 FILTER ATLET</label>
+                            <div class="filter-buttons">
+                                <button class="btn-filter" id="btn-semua" onclick="filterPemain('semua')">Semua</button>
+                                <button class="btn-filter" id="btn-junior" onclick="filterPemain('junior')">Junior</button>
+                                <button class="btn-filter active" id="btn-senior" onclick="filterPemain('senior')">Senior</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group-rapor">
+                            <label>👤 PILIH ATLET / SISWA</label>
+                            <select class="input-dark select-player" id="inputNamaPemain" onchange="updateInfoPemain()">
+                                <option selected disabled>-- Belum Ada Atlet --</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group-rapor">
+                            <label>📍 POSISI RAPOR</label>
+                            <select class="input-dark" id="inputPosisi">
+                                <option>Anchor</option>
+                                <option>Flank</option>
+                                <option selected>Pivot</option>
+                                <option>Kiper</option>
+                                <option>-</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="program-card">
+                        <label class="section-label">💾 DATABASE & LAPORAN</label>
+
+                        <div class="action-grid premium-actions">
+                            <button class="btn-action green btn-save-data" onclick="simpanKeCloud()">💾 Simpan</button>
+                            <button class="btn-action blue" onclick="muatDataManual()">🔄 Muat</button>
+                            <button class="btn-action dark" onclick="resetNilaiSaatIni()">🧹 Reset</button>
+                            <button class="btn-action cyan" onclick="downloadCSV()">⬇ CSV Ini</button>
+                            <button class="btn-action violet" onclick="downloadSemuaCSV()">📊 CSV Semua</button>
+                            <button class="btn-action blue" onclick="backupData()">☁ Backup</button>
+                            <button class="btn-action red full" onclick="document.getElementById('fileInput').click()">♻ Restore Backup</button>
+                            <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="restoreData(this)">
+                        </div>
+                    </div>
+
+                    <div class="program-card">
+                        <label class="section-label">📌 RIWAYAT ATLET</label>
+                        <div id="riwayatList" class="history-list">
+                            <div class="empty-state">Pilih atlet untuk melihat riwayat.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rapor-main">
+                    <div class="program-card card-score-hero">
+                        <div class="score-badges">
+                            <span class="badge-pill blue" id="displayPosisi">POSISI</span>
+                            <span class="badge-pill purple" id="displayKelas">KELAS</span>
+                        </div>
+
+                        <h2 id="displayNama">Nama Atlet</h2>
+
+                        <p class="label-rata">RATA-RATA NILAI</p>
+
+                        <div class="big-score">
+                            <span class="score-number" id="bigScoreVal">0</span>
+                            <span class="score-grade" id="gradeVal">-</span>
+                        </div>
+
+                        <div class="score-progress">
+                            <div id="scoreProgressFill"></div>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat-item"><span class="stat-val" id="valTeknik">0</span><span class="stat-lbl">TEK</span></div>
+                            <div class="stat-item"><span class="stat-val" id="valFisik">0</span><span class="stat-lbl">FIS</span></div>
+                            <div class="stat-item"><span class="stat-val" id="valTaktik">0</span><span class="stat-lbl">TAK</span></div>
+                            <div class="stat-item"><span class="stat-val" id="valMental">0</span><span class="stat-lbl">MEN</span></div>
+                        </div>
+                    </div>
+
+                    <div class="program-card">
+                        <div class="card-header-strategy">
+                            <div class="card-title-strategy">◎ INPUT PENILAIAN</div>
+                            <button class="btn-mini-save btn-save-data" onclick="simpanKeCloud()">💾 SIMPAN RAPOR</button>
+                        </div>
+
+                        <div class="progress-grid">
+                            <div class="progress-item">
+                                <div class="progress-label"><span>TEKNIK DASAR</span><span class="progress-val" id="labelTeknik">0</span></div>
+                                <input type="range" class="slider-input blue" id="inputTeknik" min="0" max="100" value="0">
+                            </div>
+
+                            <div class="progress-item">
+                                <div class="progress-label"><span>FISIK & STAMINA</span><span class="progress-val" id="labelFisik">0</span></div>
+                                <input type="range" class="slider-input green" id="inputFisik" min="0" max="100" value="0">
+                            </div>
+
+                            <div class="progress-item">
+                                <div class="progress-label"><span>PEMAHAMAN TAKTIK</span><span class="progress-val" id="labelTaktik">0</span></div>
+                                <input type="range" class="slider-input orange" id="inputTaktik" min="0" max="100" value="0">
+                            </div>
+
+                            <div class="progress-item">
+                                <div class="progress-label"><span>MENTAL & DISIPLIN</span><span class="progress-val" id="labelMental">0</span></div>
+                                <input type="range" class="slider-input purple" id="inputMental" min="0" max="100" value="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="program-card premium-coach-card">
+                        <div class="card-header-strategy">
+                            <div class="card-title-strategy">🤖 Coach Analysis</div>
+                            <span class="premium-pill">PREMIUM</span>
+                        </div>
+
+                        <p id="coachNarasi" class="coach-narasi">
+                            Belum ada analisis. Isi nilai terlebih dahulu.
+                        </p>
+
+                        <div class="recommend-box">
+                            <span>Rekomendasi latihan:</span>
+                            <strong id="rekomendasiLatihan">Belum ada nilai. Isi slider penilaian terlebih dahulu.</strong>
+                        </div>
+
+                        <div class="input-group-rapor catatan-box">
+                            <label>📝 CATATAN PELATIH</label>
+                            <textarea id="inputCatatan" class="input-dark textarea-dark" placeholder="Contoh: kontrol bola sudah bagus, tetapi masih perlu latihan stamina..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-dash">
+            <p>&copy; 2025 FutsalPro Premium Multi User. Production Dashboard.</p>
+        </div>
+    </div>
+
+    <div id="modalVideo" class="modal-overlay" style="display: none;" onclick="tutupVideo()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="tutupVideo()">&times;</span>
+            <div class="video-wrapper">
+                <iframe id="frameYoutube" src="" frameborder="0" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.programLatihanFutsalPremium = [
+            ["Ball Mastery & First Touch", "Penguasaan bola, sentuhan pertama, kontrol telapak kaki, dan orientasi badan.", "Toe taps, sole roll, inside-outside touch, kontrol bola berpasangan.", "First touch, kontrol telapak, kepala melihat sekitar, dan ketenangan saat menerima bola.", "futsal ball mastery first touch training drill"],
+            ["Passing Dasar & Receiving", "Passing pendek, passing satu-dua, menerima bola dengan arah gerak.", "Passing diamond, passing wall, passing bergerak, kontrol lalu oper.", "Akurasi passing, kekuatan operan, posisi badan sebelum menerima bola.", "futsal passing receiving training drill"],
+            ["Dribbling & Protecting Ball", "Membawa bola di ruang sempit, shielding, perubahan arah, dan keberanian 1v1.", "Cone dribble, 1v1 corridor, shielding duel, dribble under pressure.", "Badan melindungi bola, perubahan arah, kontrol dekat, dan keputusan melepas bola.", "futsal dribbling shielding ball protection drill"],
+            ["Finishing Dasar", "Shooting kaki dalam, punggung kaki, placing, dan finishing cepat.", "Shooting after pass, finishing 2 sentuhan, target shooting.", "Akurasi, timing shooting, posisi badan, dan keberanian menembak.", "futsal finishing shooting basic drill"],
+            ["Agility & Speed Futsal", "Kelincahan, akselerasi pendek, rem mendadak, dan reaksi cepat.", "Ladder drill, sprint 5-10 meter, reaction cone, shuttle run.", "Kecepatan reaksi, keseimbangan, langkah pendek, dan akselerasi setelah kontrol bola.", "futsal agility speed reaction training drill"],
+            ["Defending 1v1", "Posisi badan, jarak pressing, delay, dan memaksa lawan ke sisi lemah.", "1v1 defending lane, shadow defending, body shape defending.", "Jarak pressing, posisi badan miring, tidak mudah diterobos, dan sabar menunggu momen.", "futsal 1v1 defending training drill"],
+            ["Transisi Bertahan", "Reaksi setelah kehilangan bola, counter-pressing, dan recovery run.", "3v2 transisi, kehilangan bola lalu tekan, recovery to shape.", "Reaksi 3 detik pertama setelah bola hilang, komunikasi, dan kembali ke posisi.", "futsal defensive transition counter press drill"],
+            ["Kiper & Build Up Awal", "Distribusi kiper, passing dari belakang, support anchor, dan membuka ruang.", "GK distribution, 3v1 build up, passing under pressure.", "Pilihan passing, support angle, ketenangan saat ditekan, dan komunikasi kiper.", "futsal goalkeeper distribution build up training"],
+            ["Formasi 1-2-1 Diamond", "Anchor, flank, pivot, support triangle, dan jarak antar lini.", "Shape diamond, passing rotation, pivot connection.", "Jarak antar pemain, support kanan-kiri, koneksi ke pivot, dan rotasi sederhana.", "futsal 1-2-1 diamond formation training"],
+            ["Formasi 2-2 Box", "Struktur 2-2, keseimbangan menyerang-bertahan, dan rotasi sederhana.", "2-2 passing shape, flank support, 2v2 plus support.", "Tidak terlalu rapat, tidak kosong di belakang, rotasi tetap seimbang.", "futsal 2-2 box formation training drill"],
+            ["Rotasi 4-0", "Rotasi tanpa pivot tetap, pergerakan membuka ruang, dan timing pergantian posisi.", "4-0 rotation pattern, pass and move, third man run.", "Timing rotasi, komunikasi, ruang tidak bertabrakan, dan gerak setelah passing.", "futsal 4-0 rotation training drill"],
+            ["Pressing & Cover", "Pressing terarah, cover pemain kedua, dan menutup jalur passing.", "2v2 pressing, 3v3 compact, pressing trigger.", "Pemain pertama menekan, pemain kedua cover, pemain lain menutup jalur passing.", "futsal pressing cover defensive drill"],
+            ["Transisi Menyerang", "Serangan balik cepat setelah merebut bola, keputusan passing atau shooting.", "2v1 counter, 3v2 break, 5 detik menuju finishing.", "Keputusan cepat, passing ke ruang, finishing tidak terlambat.", "futsal attacking transition counter attack drill"],
+            ["Finishing Under Pressure", "Finishing saat ditekan, shooting satu sentuhan, dan penyelesaian di ruang sempit.", "1v1 finishing, cutback finish, pivot layoff shoot.", "Ketenangan, sudut tembak, kualitas sentuhan terakhir, dan akurasi.", "futsal finishing under pressure drill"],
+            ["Set Piece Kick-In", "Bola keluar samping, variasi kick-in, blok, fake movement, dan finishing cepat.", "Kick-in near post, back post run, decoy movement.", "Timing lari, umpan pertama, fake movement, dan finishing setelah set piece.", "futsal kick in set piece training"],
+            ["Set Piece Corner & Free Kick", "Corner, tendangan bebas, variasi umpan pendek, direct shot, dan rebound.", "Corner routine, free kick wall, rebound positioning.", "Variasi, akurasi umpan, posisi rebound, dan kesiapan transisi jika gagal.", "futsal corner free kick set piece training"],
+            ["Defensive Block", "Bertahan kompak, menjaga area tengah, dan mengarahkan lawan ke sisi.", "4v4 defensive block, low block, shifting side to side.", "Jarak antar pemain, komunikasi, dan tidak terpancing keluar posisi.", "futsal defensive block training drill"],
+            ["High Press & Trap", "Pressing tinggi, jebakan di sisi lapangan, dan memaksa lawan salah passing.", "High press 4v4, sideline trap, press after back pass.", "Trigger pressing, jebakan sisi, cover di belakang pressing.", "futsal high press sideline trap drill"],
+            ["Decision Making Game", "Keputusan cepat, kapan dribble, kapan passing, kapan shooting.", "3v3 directional game, limited touch, overload game.", "Scanning, pilihan passing, keberanian menyerang ruang, dan efisiensi sentuhan.", "futsal decision making small sided game drill"],
+            ["Power Play & GK Attack", "Power play, kiper ikut membangun serangan, dan menjaga risiko counter.", "5v4 power play, overload flank, recovery after shot.", "Sabar memutar bola, tidak memaksa shooting, siap recovery saat bola hilang.", "futsal power play 5v4 training"],
+            ["Game Model Tim", "Identitas bermain tim, pola build up, pressing, transisi, dan set piece utama.", "4v4 tactical game, scenario game, team principle rehearsal.", "Build up, pressing, transisi, set piece, dan komunikasi tim.", "futsal team game model tactical training"],
+            ["Match Scenario", "Simulasi tertinggal, unggul tipis, last minute, foul limit, dan penalty situation.", "Game 5 menit tertinggal, game 2 menit bertahan, penalty pressure.", "Emosi, disiplin taktik, keputusan saat tekanan tinggi, dan komunikasi.", "futsal match scenario training drill"],
+            ["Evaluasi Individu & Unit", "Evaluasi posisi anchor, flank, pivot, kiper, dan unit bertahan/menyerang.", "Role-based game, unit review, rapor performa.", "Teknik, fisik, taktik, mental, dan catatan posisi setiap pemain.", "futsal player evaluation training drill"],
+            ["Final Test & Internal Match", "Tes akhir 6 bulan, game internal penuh, evaluasi performa, dan target program berikutnya.", "Skill test, small-sided game, full match simulation.", "Nilai rapor, absensi, performa pertandingan, dan target lanjutan 6 bulan berikutnya.", "futsal final test internal match training"]
+        ].map((item, index) => {
+            return {
+                bulan: Math.floor(index / 4) + 1,
+                pertemuan: index + 1,
+                title: item[0],
+                desc: item[1],
+                drill: item[2],
+                evaluasi: item[3],
+                video: item[4]
+            };
+        });
+
+        window.programBulanAktif = "semua";
+
+        window.filterProgramLatihan = function(bulan, btn) {
+            window.programBulanAktif = bulan;
+
+            document.querySelectorAll("#programFilterButtons button").forEach(b => b.classList.remove("active"));
+            if (btn) btn.classList.add("active");
+
+            renderProgramLatihanPremium();
+        };
+
+        window.renderProgramLatihanPremium = function() {
+            const grid = document.getElementById("programLatihanGrid");
+            if (!grid) return;
+
+            const data = window.programLatihanFutsalPremium.filter(item => {
+                return window.programBulanAktif === "semua" || item.bulan === Number(window.programBulanAktif);
+            });
+
+            grid.innerHTML = data.map((item) => `
+                <div class="program-card hover-effect">
+                    <div class="card-header">
+                        <span class="week-tag">BULAN ${item.bulan} • PERTEMUAN ${item.pertemuan}</span>
+                        <div class="card-icon icon-target">⚽</div>
+                    </div>
+
+                    <h3 class="card-title">${item.title}</h3>
+
+                    <p class="card-desc">${item.desc}</p>
+
+                    <div class="template-box" style="margin-top:12px;">
+                        <p><b>Drill:</b> ${item.drill}</p>
+                        <p><b>Evaluasi:</b> ${item.evaluasi}</p>
+                    </div>
+
+                    <div class="action-grid premium-actions" style="margin-top:12px;">
+                        <button class="btn-action blue" onclick="bukaDetailProgramLatihan(${item.pertemuan - 1})">📋 DETAIL</button>
+                        <button class="btn-action red" onclick="bukaVideoProgramLatihan(${item.pertemuan - 1})">🎥 VIDEO YOUTUBE</button>
+                    </div>
+                </div>
+            `).join("");
+        };
+
+        window.bukaDetailProgramLatihan = function(index) {
+            const item = window.programLatihanFutsalPremium[index];
+            if (!item) return;
+
+            alert(
+                "PERTEMUAN " + item.pertemuan + " - " + item.title + "\n\n" +
+                "Fokus:\n" + item.desc + "\n\n" +
+                "Drill Latihan:\n" + item.drill + "\n\n" +
+                "Evaluasi Pelatih:\n" + item.evaluasi
+            );
+        };
+
+        window.bukaVideoProgramLatihan = function(index) {
+            const item = window.programLatihanFutsalPremium[index];
+            if (!item) return;
+
+            const keyword = item.video + " professional futsal training";
+            const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(keyword);
+            window.open(url, "_blank", "noopener,noreferrer");
+        };
+    </script>
+
+    <script src="script.js"></script>
+
+    <script>
+        const dashboardProductionFirebaseConfig = {
+            apiKey: "AIzaSyBcWiRPmz3T8dNZVNlZC6vOB0jmVFT2Aew",
+            authDomain: "futsal-taktik-rendirahadian.firebaseapp.com",
+            projectId: "futsal-taktik-rendirahadian",
+            storageBucket: "futsal-taktik-rendirahadian.firebasestorage.app",
+            messagingSenderId: "227357676622",
+            appId: "1:227357676622:web:83c11065c2f0521f269f1f"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(dashboardProductionFirebaseConfig);
+        }
+
+        function hideAllDashboardViews() {
+            ["dashboard", "prog", "atlet", "rapor"].forEach(name => {
+                const view = document.getElementById("view-" + name);
+                const tab = document.getElementById("tab-" + name);
+
+                if (view) view.style.display = "none";
+                if (tab) tab.classList.remove("active");
+            });
+        }
+
+        window.bukaTab = function(tabName) {
+            hideAllDashboardViews();
+
+            const view = document.getElementById("view-" + tabName);
+            const tab = document.getElementById("tab-" + tabName);
+
+            if (view) {
+                view.style.display = "block";
+            }
+
+            if (tab) {
+                tab.classList.add("active");
+            }
+
+            if (tabName === "prog") {
+                setTimeout(window.renderProgramLatihanPremium, 50);
+            }
+
+            if (tabName === "atlet") {
+                if (typeof renderAtletTable === "function") {
+                    setTimeout(renderAtletTable, 50);
+                }
+            }
+
+            if (tabName === "rapor") {
+                if (typeof renderPemainDropdown === "function") {
+                    setTimeout(renderPemainDropdown, 50);
+                }
+            }
+        };
+
+        document.addEventListener("DOMContentLoaded", function() {
+            window.renderProgramLatihanPremium();
+
+            setTimeout(function() {
+                window.bukaTab("dashboard");
+            }, 100);
+        });
+
+        (function productionDashboardEnhancement() {
+            const auth = firebase.auth();
+            const db = firebase.firestore();
+
+            function setText(id, value) {
+                const box = document.getElementById(id);
+                if (box) box.innerText = value;
+            }
+
+            function renderDashboardBrand(user, profile) {
+                const logoBox = document.getElementById("dashboardLogoBox");
+                const titleBox = document.getElementById("dashboardUserTitle");
+
+                const logo = profile.logoDataUrl || profile.logoUrl || "";
+                const teamName = profile.teamName || "";
+                const schoolName = profile.schoolName || "";
+                const academicYear = profile.academicYear || "";
+                const coachName = profile.coachName || "";
+
+                if (logoBox && logo) {
+                    logoBox.innerHTML = '<img class="dashboard-brand-img" src="' + logo + '" alt="Logo Tim / Sekolah">';
+                }
+
+                if (titleBox) {
+                    if (teamName && schoolName) {
+                        titleBox.innerText = teamName + " • " + schoolName + (academicYear ? " • Tahun " + academicYear : "");
+                    } else if (teamName) {
+                        titleBox.innerText = teamName + (academicYear ? " • Tahun " + academicYear : "");
+                    } else if (schoolName) {
+                        titleBox.innerText = schoolName + (academicYear ? " • Tahun " + academicYear : "");
+                    } else if (coachName) {
+                        titleBox.innerText = coachName;
+                    } else {
+                        titleBox.innerText = user.email || "Pengguna";
+                    }
+                }
+            }
+
+            async function loadDashboardProductionSummary(user) {
+                const uid = user.uid;
+                const userRef = db.collection("users").doc(uid);
+
+                let profile = {};
+                let playersCount = 0;
+                let raporCount = 0;
+                let rataNilai = 0;
+                let bestName = "-";
+                let bestScore = -1;
+                let sesiCount = 0;
+                let totalHadir = 0;
+                let totalRecords = 0;
+
+                try {
+                    const profileDoc = await userRef.collection("settings").doc("profile").get();
+
+                    if (profileDoc.exists) {
+                        profile = profileDoc.data() || {};
+                        localStorage.setItem("futsalpro_identity_" + uid, JSON.stringify(profile));
+                        localStorage.setItem("futsalpro_identity", JSON.stringify(profile));
+                    }
+                } catch (error) {
+                    console.warn("Profile dashboard gagal:", error);
+                }
+
+                renderDashboardBrand(user, profile);
+
+                try {
+                    const playersSnap = await userRef.collection("players").limit(5000).get();
+                    playersCount = playersSnap.size;
+                } catch (error) {
+                    console.warn("Players summary gagal:", error);
+                }
+
+                try {
+                    const raporSnap = await userRef.collection("rapor_pemain").limit(5000).get();
+                    let totalNilai = 0;
+
+                    raporCount = raporSnap.size;
+
+                    raporSnap.forEach(doc => {
+                        const d = doc.data() || {};
+                        const rata = Number(d.rata) || 0;
+
+                        totalNilai += rata;
+
+                        if (rata > bestScore) {
+                            bestScore = rata;
+                            bestName = (d.nama || "-") + " (" + rata + ")";
+                        }
+                    });
+
+                    rataNilai = raporCount ? Math.round(totalNilai / raporCount) : 0;
+                } catch (error) {
+                    console.warn("Rapor summary gagal:", error);
+                }
+
+                try {
+                    const sesiSnap = await userRef.collection("attendance_sessions").limit(500).get();
+                    sesiCount = sesiSnap.size;
+
+                    sesiSnap.forEach(doc => {
+                        const d = doc.data() || {};
+                        totalHadir += Number(d.totalHadir) || 0;
+                        totalRecords += Number(d.totalRecords) || 0;
+                    });
+                } catch (error) {
+                    console.warn("Absensi summary gagal:", error);
+                }
+
+                const persenHadir = totalRecords ? Math.round((totalHadir / totalRecords) * 100) : 0;
+
+                setText("summaryAtlet", playersCount);
+                setText("summaryTotal", raporCount);
+                setText("summaryRata", rataNilai);
+                setText("summaryBest", bestScore >= 0 ? bestName : "-");
+                setText("summaryAbsensiSesi", sesiCount);
+                setText("summaryPersenHadir", persenHadir + "%");
+
+                window.bukaTab("dashboard");
+            }
+
+            auth.onAuthStateChanged(function(user) {
+                if (!user) return;
+                loadDashboardProductionSummary(user);
+            });
+        })();
+    </script>
+</body>
+</html>

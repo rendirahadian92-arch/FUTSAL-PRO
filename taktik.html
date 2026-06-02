@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Papan Taktik Premium - FutsalPro</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #07111f;
+    --card: rgba(15, 23, 42, 0.82);
+    --border: rgba(255, 255, 255, 0.10);
+    --text: #ffffff;
+    --muted: #94a3b8;
+    --cyan: #22d3ee;
+    --blue: #3b82f6;
+    --green: #10b981;
+    --red: #ef4444;
+    --yellow: #fbbf24;
+    --purple: #8b5cf6;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 20% 15%, rgba(34, 211, 238, 0.18), transparent 30%),
+        radial-gradient(circle at 80% 85%, rgba(59, 130, 246, 0.18), transparent 32%),
+        linear-gradient(135deg, #020617, #0f172a 48%, #111827);
+    color: white;
+    overflow-x: hidden;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(2, 6, 23, 0.76);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+    max-width: 1400px;
+    margin: auto;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(34,211,238,0.18), rgba(59,130,246,0.18));
+    border: 1px solid rgba(255,255,255,0.12);
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+}
+
+.brand-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.brand h1 {
+    font-size: 22px;
+    line-height: 1.2;
+}
+
+.brand p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 2px;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    border: 0;
+    border-radius: 12px;
+    padding: 11px 14px;
+    color: white;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: 0.2s;
+    font-size: 13px;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+}
+
+.btn-blue { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+.btn-green { background: linear-gradient(90deg, #059669, #10b981); }
+.btn-red { background: linear-gradient(90deg, #dc2626, #ef4444); }
+.btn-purple { background: linear-gradient(90deg, #7c3aed, #8b5cf6); }
+.btn-dark {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.10);
+}
+
+.container {
+    max-width: 1400px;
+    margin: auto;
+    padding: 18px;
+}
+
+.status {
+    background: rgba(37, 99, 235, 0.14);
+    border: 1px solid rgba(37, 99, 235, 0.38);
+    color: #bfdbfe;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-weight: bold;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 310px 1fr 300px;
+    gap: 16px;
+    align-items: start;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 16px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 18px 50px rgba(0,0,0,0.25);
+}
+
+.card h3 {
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+
+label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+select, input, textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(148,163,184,0.22);
+    background: rgba(2,6,23,0.65);
+    color: white;
+    outline: none;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.form-group {
+    margin-bottom: 13px;
+}
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+
+.field-shell {
+    position: relative;
+    padding: 14px;
+    border-radius: 28px;
+    background:
+        radial-gradient(circle at top left, rgba(34,211,238,0.14), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(16,185,129,0.12), transparent 34%),
+        rgba(15,23,42,0.78);
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow: 0 25px 80px rgba(0,0,0,0.38);
+    overflow: hidden;
+}
+
+.field-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.field-title h2 {
+    font-size: 20px;
+}
+
+.field-title span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.premium-field {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 7 / 10;
+    min-height: 650px;
+    max-height: calc(100vh - 180px);
+    border-radius: 26px;
+    overflow: hidden;
+    border: 4px solid rgba(255,255,255,0.18);
+    touch-action: none;
+    user-select: none;
+    background:
+        linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+        repeating-linear-gradient(
+            90deg,
+            #17884c 0px,
+            #17884c 42px,
+            #138044 42px,
+            #138044 84px
+        );
+    box-shadow:
+        inset 0 0 0 2px rgba(255,255,255,0.12),
+        inset 0 0 70px rgba(0,0,0,0.24),
+        0 20px 60px rgba(0,0,0,0.35);
+    background-size: 52px 52px, 52px 52px, auto;
+}
+
+.premium-field::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at center, rgba(255,255,255,0.04), transparent 45%),
+        linear-gradient(to bottom, rgba(255,255,255,0.05), rgba(0,0,0,0.10));
+    pointer-events: none;
+}
+
+.field-line {
+    position: absolute;
+    border: 3px solid rgba(255,255,255,0.88);
+    pointer-events: none;
+}
+
+.center-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 3px;
+    background: rgba(255,255,255,0.88);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.center-circle {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 28%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.88);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.center-dot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: white;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.penalty-top {
+    left: 22%;
+    top: -1%;
+    width: 56%;
+    height: 16%;
+    border-radius: 0 0 80px 80px;
+    border-top: 0;
+}
+
+.penalty-bottom {
+    left: 22%;
+    bottom: -1%;
+    width: 56%;
+    height: 16%;
+    border-radius: 80px 80px 0 0;
+    border-bottom: 0;
+}
+
+.goal-area-top {
+    left: 34%;
+    top: -1%;
+    width: 32%;
+    height: 7%;
+    border-radius: 0 0 35px 35px;
+    border-top: 0;
+}
+
+.goal-area-bottom {
+    left: 34%;
+    bottom: -1%;
+    width: 32%;
+    height: 7%;
+    border-radius: 35px 35px 0 0;
+    border-bottom: 0;
+}
+
+.goal {
+    position: absolute;
+    left: 36%;
+    width: 28%;
+    height: 14px;
+    background:
+        repeating-linear-gradient(90deg, white 0 8px, rgba(255,255,255,0.55) 8px 14px);
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+.goal.top { top: 0; }
+.goal.bottom { bottom: 0; }
+
+.corner {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border: 3px solid rgba(255,255,255,0.82);
+    pointer-events: none;
+}
+
+.corner.tl {
+    left: -18px;
+    top: -18px;
+    border-radius: 0 0 50px 0;
+}
+
+.corner.tr {
+    right: -18px;
+    top: -18px;
+    border-radius: 0 0 0 50px;
+}
+
+.corner.bl {
+    left: -18px;
+    bottom: -18px;
+    border-radius: 0 50px 0 0;
+}
+
+.corner.br {
+    right: -18px;
+    bottom: -18px;
+    border-radius: 50px 0 0 0;
+}
+
+.player {
+    position: absolute;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    z-index: 10;
+    transform: translate3d(0,0,0);
+    will-change: transform, left, top;
+    transition: box-shadow 0.15s, scale 0.15s;
+}
+
+.player:active {
+    cursor: grabbing;
+}
+
+.player.dragging {
+    z-index: 100;
+    scale: 1.08;
+    transition: none !important;
+}
+
+.player-core {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 18px;
+    color: white;
+    border: 3px solid rgba(255,255,255,0.88);
+    box-shadow:
+        0 10px 22px rgba(0,0,0,0.34),
+        inset 0 0 18px rgba(255,255,255,0.14);
+}
+
+.team-a .player-core {
+    background: radial-gradient(circle at 30% 25%, #60a5fa, #1d4ed8 62%, #1e3a8a);
+}
+
+.team-b .player-core {
+    background: radial-gradient(circle at 30% 25%, #fb7185, #dc2626 62%, #7f1d1d);
+}
+
+.player-label {
+    position: absolute;
+    top: 62px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(2,6,23,0.82);
+    border: 1px solid rgba(255,255,255,0.10);
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.ball {
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: none;
+    z-index: 120;
+    background:
+        radial-gradient(circle at 35% 30%, #ffffff, #d1d5db 45%, #111827 48%, #ffffff 52%, #e5e7eb);
+    border: 2px solid white;
+    box-shadow: 0 10px 18px rgba(0,0,0,0.34);
+}
+
+.ball.dragging {
+    scale: 1.15;
+}
+
+.legend {
+    display: grid;
+    gap: 10px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    padding: 10px;
+    border-radius: 14px;
+}
+
+.legend-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+}
+
+.legend-dot.blue { background: #2563eb; }
+.legend-dot.red { background: #dc2626; }
+.legend-dot.ball-mini {
+    background: white;
+    border: 2px solid #111827;
+}
+
+.notes-list {
+    display: grid;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.tip-box {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(34,211,238,0.08);
+    border: 1px solid rgba(34,211,238,0.16);
+    color: #bae6fd;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+@media (max-width: 1150px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .premium-field {
+        min-height: 680px;
+        max-height: none;
+    }
+}
+
+@media (max-width: 700px) {
+    .container {
+        padding: 12px;
+    }
+
+    .premium-field {
+        min-height: 570px;
+        border-radius: 20px;
+    }
+
+    .player {
+        width: 50px;
+        height: 50px;
+    }
+
+    .player-core {
+        width: 50px;
+        height: 50px;
+        font-size: 16px;
+    }
+
+    .player-label {
+        top: 54px;
+        font-size: 9px;
+    }
+
+    .ball {
+        width: 32px;
+        height: 32px;
+    }
+
+    .actions {
+        width: 100%;
+    }
+
+    .actions .btn {
+        flex: 1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">
+            <div class="brand-logo" id="brandLogo">⚽</div>
+            <div>
+                <h1 id="brandTitle">Papan Taktik Premium</h1>
+                <p id="brandSub">FutsalPro Strategy Board</p>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a href="dashboard.html" class="btn btn-dark">← Dashboard</a>
+            <button class="btn btn-blue" onclick="resetBoard()">🔄 Reset</button>
+            <button class="btn btn-green" onclick="saveBoard()">💾 Simpan</button>
+            <button class="btn btn-purple" onclick="loadBoard()">☁ Muat</button>
+            <button class="btn btn-red" onclick="exportBoard()">📸 Export</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <div class="status" id="status">Papan taktik siap. Geser pemain atau bola langsung di lapangan dengan respons cepat.</div>
+
+    <div class="layout">
+        <aside class="card">
+            <h3>⚙️ Kontrol Formasi</h3>
+
+            <div class="form-group">
+                <label>Tim Kita</label>
+                <select id="formationA" onchange="applyFormation()">
+                    <option value="1-2-1">1-2-1 Diamond</option>
+                    <option value="2-2">2-2 Box</option>
+                    <option value="4-0">4-0 Rotation</option>
+                    <option value="1-1-2">1-1-2 Attacking</option>
+                    <option value="3-1">3-1 Defensive</option>
+                    <option value="5v4">Power Play 5v4</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Lawan</label>
+                <select id="formationB" onchange="applyFormation()">
+                    <option value="2-2">2-2 Box</option>
+                    <option value="1-2-1">1-2-1 Diamond</option>
+                    <option value="4-0">4-0 Rotation</option>
+                    <option value="1-1-2">1-1-2 Attacking</option>
+                    <option value="3-1">3-1 Defensive</option>
+                    <option value="5v4">Power Play 5v4</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Judul Strategi</label>
+                <input type="text" id="strategyTitle" value="Strategi Pertandingan">
+            </div>
+
+            <div class="form-group">
+                <label>Catatan Pelatih</label>
+                <textarea id="coachNote" placeholder="Contoh: pressing diarahkan ke sisi kanan lawan, pivot harus buka ruang, anchor menjaga transisi..."></textarea>
+            </div>
+
+            <div class="quick-actions">
+                <button class="btn btn-blue" onclick="setScenario('attack')">⚔️ Skenario Menyerang</button>
+                <button class="btn btn-red" onclick="setScenario('defense')">🛡️ Skenario Bertahan</button>
+                <button class="btn btn-purple" onclick="setScenario('press')">🚀 High Press</button>
+                <button class="btn btn-green" onclick="setScenario('setpiece')">📐 Set Piece</button>
+            </div>
+
+            <div class="tip-box">
+                Drag memakai <b>Pointer Events</b> dan <b>translate3d</b>, jadi lebih responsif di laptop maupun HP.
+            </div>
+        </aside>
+
+        <section class="field-shell" id="captureArea">
+            <div class="field-title">
+                <div>
+                    <h2 id="displayStrategyTitle">Strategi Pertandingan</h2>
+                    <span id="displayCoachNote">Catatan pelatih akan tampil di sini.</span>
+                </div>
+                <span>FutsalPro Premium Board</span>
+            </div>
+
+            <div class="premium-field" id="field">
+                <div class="center-line"></div>
+                <div class="center-circle"></div>
+                <div class="center-dot"></div>
+
+                <div class="field-line penalty-top"></div>
+                <div class="field-line penalty-bottom"></div>
+                <div class="field-line goal-area-top"></div>
+                <div class="field-line goal-area-bottom"></div>
+
+                <div class="goal top"></div>
+                <div class="goal bottom"></div>
+
+                <div class="corner tl"></div>
+                <div class="corner tr"></div>
+                <div class="corner bl"></div>
+                <div class="corner br"></div>
+
+                <div class="ball" id="ball" data-type="ball"></div>
+            </div>
+        </section>
+
+        <aside class="card">
+            <h3>📌 Keterangan</h3>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-dot blue"></div>
+                    <div>
+                        <b>Tim Kita</b><br>
+                        <small style="color:#94a3b8;">Anchor, flank, pivot, kiper.</small>
+                    </div>
+                </div>
+
+                <div class="legend-item">
+                    <div class="legend-dot red"></div>
+                    <div>
+                        <b>Tim Lawan</b><br>
+                        <small style="color:#94a3b8;">Simulasi pressing dan posisi lawan.</small>
+                    </div>
+                </div>
+
+                <div class="legend-item">
+                    <div class="legend-dot ball-mini"></div>
+                    <div>
+                        <b>Bola</b><br>
+                        <small style="color:#94a3b8;">Bisa digeser sesuai skenario.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div style="height:14px;"></div>
+
+            <h3>🧠 Panduan Cepat</h3>
+            <div class="notes-list">
+                <div>1. Pilih formasi tim dan lawan.</div>
+                <div>2. Geser pemain langsung di lapangan.</div>
+                <div>3. Gunakan skenario cepat untuk simulasi taktik.</div>
+                <div>4. Simpan board agar bisa dibuka lagi nanti.</div>
+                <div>5. Export gambar untuk dikirim ke pelatih atau pemain.</div>
+            </div>
+
+            <div class="tip-box">
+                Untuk HP, gunakan satu jari untuk menggeser pemain. Elemen dibuat tanpa delay agar terasa natural.
+            </div>
+        </aside>
+    </div>
+</main>
+
+<script>
+const firebaseConfig = {
+    apiKey: "AIzaSyBcWiRPmz3T8dNZVNlZC6vOB0jmVFT2Aew",
+    authDomain: "futsal-taktik-rendirahadian.firebaseapp.com",
+    projectId: "futsal-taktik-rendirahadian",
+    storageBucket: "futsal-taktik-rendirahadian.firebasestorage.app",
+    messagingSenderId: "227357676622",
+    appId: "1:227357676622:web:83c11065c2f0521f269f1f"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let currentUser = null;
+let field = null;
+let activeDrag = null;
+let rafId = null;
+
+const players = [
+    { id: "a-gk", team: "team-a", no: "GK", label: "Kiper" },
+    { id: "a-1", team: "team-a", no: "A", label: "Anchor" },
+    { id: "a-2", team: "team-a", no: "F", label: "Flank" },
+    { id: "a-3", team: "team-a", no: "F", label: "Flank" },
+    { id: "a-4", team: "team-a", no: "P", label: "Pivot" },
+
+    { id: "b-gk", team: "team-b", no: "GK", label: "GK Lawan" },
+    { id: "b-1", team: "team-b", no: "1", label: "Lawan 1" },
+    { id: "b-2", team: "team-b", no: "2", label: "Lawan 2" },
+    { id: "b-3", team: "team-b", no: "3", label: "Lawan 3" },
+    { id: "b-4", team: "team-b", no: "4", label: "Lawan 4" }
+];
+
+const formationsA = {
+    "1-2-1": [
+        [50, 92], [50, 74], [28, 58], [72, 58], [50, 38]
+    ],
+    "2-2": [
+        [50, 92], [35, 70], [65, 70], [35, 48], [65, 48]
+    ],
+    "4-0": [
+        [50, 92], [25, 64], [42, 55], [58, 55], [75, 64]
+    ],
+    "1-1-2": [
+        [50, 92], [50, 72], [50, 56], [35, 38], [65, 38]
+    ],
+    "3-1": [
+        [50, 92], [25, 70], [50, 72], [75, 70], [50, 46]
+    ],
+    "5v4": [
+        [50, 86], [22, 60], [42, 48], [58, 48], [78, 60]
+    ]
+};
+
+const formationsB = {
+    "1-2-1": [
+        [50, 8], [50, 26], [28, 42], [72, 42], [50, 62]
+    ],
+    "2-2": [
+        [50, 8], [35, 30], [65, 30], [35, 52], [65, 52]
+    ],
+    "4-0": [
+        [50, 8], [25, 36], [42, 45], [58, 45], [75, 36]
+    ],
+    "1-1-2": [
+        [50, 8], [50, 28], [50, 44], [35, 62], [65, 62]
+    ],
+    "3-1": [
+        [50, 8], [25, 30], [50, 28], [75, 30], [50, 54]
+    ],
+    "5v4": [
+        [50, 14], [22, 40], [42, 52], [58, 52], [78, 40]
+    ]
+};
+
+auth.onAuthStateChanged(async function(user) {
+    if (!user) {
+        location.href = "index.html";
+        return;
+    }
+
+    currentUser = user;
+    field = document.getElementById("field");
+
+    await loadIdentity();
+    createPlayers();
+    applyFormation();
+    setupFastDrag();
+    bindTitleLive();
+    loadLocalBoard();
+
+    setStatus("✅ Papan taktik premium siap digunakan.");
+});
+
+function setStatus(text) {
+    document.getElementById("status").innerText = text;
+}
+
+async function loadIdentity() {
+    try {
+        const doc = await db.collection("users").doc(currentUser.uid).collection("settings").doc("profile").get();
+
+        if (!doc.exists) return;
+
+        const data = doc.data() || {};
+        const logo = data.logoDataUrl || "";
+        const team = data.teamName || "Papan Taktik Premium";
+        const school = data.schoolName || "FutsalPro Strategy Board";
+
+        document.getElementById("brandTitle").innerText = team;
+        document.getElementById("brandSub").innerText = school;
+
+        if (logo) {
+            document.getElementById("brandLogo").innerHTML = `<img src="${logo}" alt="Logo">`;
+        }
+    } catch (error) {
+        console.warn(error);
+    }
+}
+
+function createPlayers() {
+    players.forEach(p => {
+        if (document.getElementById(p.id)) return;
+
+        const el = document.createElement("div");
+        el.className = "player " + p.team;
+        el.id = p.id;
+        el.dataset.type = "player";
+
+        el.innerHTML = `
+            <div class="player-core">${p.no}</div>
+            <div class="player-label">${p.label}</div>
+        `;
+
+        field.appendChild(el);
+    });
+}
+
+function setElementPercent(el, x, y) {
+    const fieldRect = field.getBoundingClientRect();
+    const width = el.offsetWidth || 50;
+    const height = el.offsetHeight || 50;
+
+    const px = (x / 100) * fieldRect.width - width / 2;
+    const py = (y / 100) * fieldRect.height - height / 2;
+
+    el.style.left = px + "px";
+    el.style.top = py + "px";
+    el.dataset.x = String(x);
+    el.dataset.y = String(y);
+}
+
+function applyFormation() {
+    const formA = document.getElementById("formationA").value;
+    const formB = document.getElementById("formationB").value;
+
+    const a = formationsA[formA] || formationsA["1-2-1"];
+    const b = formationsB[formB] || formationsB["2-2"];
+
+    ["a-gk", "a-1", "a-2", "a-3", "a-4"].forEach((id, i) => {
+        const el = document.getElementById(id);
+        setElementPercent(el, a[i][0], a[i][1]);
+    });
+
+    ["b-gk", "b-1", "b-2", "b-3", "b-4"].forEach((id, i) => {
+        const el = document.getElementById(id);
+        setElementPercent(el, b[i][0], b[i][1]);
+    });
+
+    setElementPercent(document.getElementById("ball"), 50, 50);
+    updateDisplayTitle();
+    setStatus("Formasi diterapkan: Tim kita " + formA + " | Lawan " + formB);
+}
+
+function setupFastDrag() {
+    const targets = field.querySelectorAll(".player, .ball");
+
+    targets.forEach(el => {
+        el.addEventListener("pointerdown", onPointerDown, { passive: false });
+    });
+
+    window.addEventListener("pointermove", onPointerMove, { passive: false });
+    window.addEventListener("pointerup", onPointerUp, { passive: false });
+    window.addEventListener("pointercancel", onPointerUp, { passive: false });
+}
+
+function onPointerDown(e) {
+    const target = e.target.closest(".player, .ball");
+    if (!target) return;
+
+    e.preventDefault();
+
+    const rect = target.getBoundingClientRect();
+    const fieldRect = field.getBoundingClientRect();
+
+    activeDrag = {
+        el: target,
+        pointerId: e.pointerId,
+        offsetX: e.clientX - rect.left,
+        offsetY: e.clientY - rect.top,
+        fieldRect: fieldRect,
+        width: rect.width,
+        height: rect.height,
+        nextX: target.offsetLeft,
+        nextY: target.offsetTop
+    };
+
+    target.classList.add("dragging");
+    target.setPointerCapture(e.pointerId);
+}
+
+function onPointerMove(e) {
+    if (!activeDrag) return;
+
+    e.preventDefault();
+
+    const d = activeDrag;
+
+    let x = e.clientX - d.fieldRect.left - d.offsetX;
+    let y = e.clientY - d.fieldRect.top - d.offsetY;
+
+    x = Math.max(0, Math.min(d.fieldRect.width - d.width, x));
+    y = Math.max(0, Math.min(d.fieldRect.height - d.height, y));
+
+    d.nextX = x;
+    d.nextY = y;
+
+    if (!rafId) {
+        rafId = requestAnimationFrame(updateDraggedPosition);
+    }
+}
+
+function updateDraggedPosition() {
+    if (!activeDrag) {
+        rafId = null;
+        return;
+    }
+
+    const d = activeDrag;
+
+    d.el.style.left = d.nextX + "px";
+    d.el.style.top = d.nextY + "px";
+    d.el.style.transform = "translate3d(0,0,0)";
+
+    const cx = ((d.nextX + d.width / 2) / d.fieldRect.width) * 100;
+    const cy = ((d.nextY + d.height / 2) / d.fieldRect.height) * 100;
+
+    d.el.dataset.x = cx.toFixed(2);
+    d.el.dataset.y = cy.toFixed(2);
+
+    rafId = null;
+}
+
+function onPointerUp(e) {
+    if (!activeDrag) return;
+
+    try {
+        activeDrag.el.releasePointerCapture(activeDrag.pointerId);
+    } catch (error) {}
+
+    activeDrag.el.classList.remove("dragging");
+    activeDrag = null;
+}
+
+function bindTitleLive() {
+    document.getElementById("strategyTitle").addEventListener("input", updateDisplayTitle);
+    document.getElementById("coachNote").addEventListener("input", updateDisplayTitle);
+}
+
+function updateDisplayTitle() {
+    const title = document.getElementById("strategyTitle").value.trim() || "Strategi Pertandingan";
+    const note = document.getElementById("coachNote").value.trim() || "Catatan pelatih akan tampil di sini.";
+
+    document.getElementById("displayStrategyTitle").innerText = title;
+    document.getElementById("displayCoachNote").innerText = note;
+}
+
+function setScenario(type) {
+    if (type === "attack") {
+        document.getElementById("formationA").value = "1-1-2";
+        document.getElementById("formationB").value = "2-2";
+        document.getElementById("strategyTitle").value = "Skenario Menyerang Cepat";
+        document.getElementById("coachNote").value = "Flank melebar, pivot buka ruang, anchor menjaga transisi.";
+    }
+
+    if (type === "defense") {
+        document.getElementById("formationA").value = "3-1";
+        document.getElementById("formationB").value = "4-0";
+        document.getElementById("strategyTitle").value = "Skenario Bertahan Kompak";
+        document.getElementById("coachNote").value = "Jaga area tengah, lawan diarahkan ke sisi, jangan terpancing keluar posisi.";
+    }
+
+    if (type === "press") {
+        document.getElementById("formationA").value = "2-2";
+        document.getElementById("formationB").value = "1-2-1";
+        document.getElementById("strategyTitle").value = "High Press dan Trap";
+        document.getElementById("coachNote").value = "Tekan saat bola ke samping, pemain kedua cover, anchor siap antisipasi bola lepas.";
+    }
+
+    if (type === "setpiece") {
+        document.getElementById("formationA").value = "1-2-1";
+        document.getElementById("formationB").value = "3-1";
+        document.getElementById("strategyTitle").value = "Set Piece Kick-In";
+        document.getElementById("coachNote").value = "Pemain dekat melakukan fake run, pivot tarik bek, flank masuk ke tiang jauh.";
+    }
+
+    applyFormation();
+    updateDisplayTitle();
+}
+
+function collectBoardData() {
+    const items = {};
+
+    [...field.querySelectorAll(".player, .ball")].forEach(el => {
+        items[el.id] = {
+            x: Number(el.dataset.x || 50),
+            y: Number(el.dataset.y || 50)
+        };
+    });
+
+    return {
+        title: document.getElementById("strategyTitle").value || "",
+        note: document.getElementById("coachNote").value || "",
+        formationA: document.getElementById("formationA").value,
+        formationB: document.getElementById("formationB").value,
+        items: items,
+        updatedAtLocal: new Date().toISOString()
+    };
+}
+
+function applyBoardData(data) {
+    if (!data) return;
+
+    document.getElementById("strategyTitle").value = data.title || "Strategi Pertandingan";
+    document.getElementById("coachNote").value = data.note || "";
+    document.getElementById("formationA").value = data.formationA || "1-2-1";
+    document.getElementById("formationB").value = data.formationB || "2-2";
+
+    Object.keys(data.items || {}).forEach(id => {
+        const el = document.getElementById(id);
+        const item = data.items[id];
+
+        if (el && item) {
+            setElementPercent(el, Number(item.x) || 50, Number(item.y) || 50);
+        }
+    });
+
+    updateDisplayTitle();
+}
+
+function saveLocalBoard() {
+    const data = collectBoardData();
+    localStorage.setItem("futsalpro_taktik_board_" + currentUser.uid, JSON.stringify(data));
+}
+
+function loadLocalBoard() {
+    const raw = localStorage.getItem("futsalpro_taktik_board_" + currentUser.uid);
+    if (!raw) return;
+
+    try {
+        const data = JSON.parse(raw);
+        applyBoardData(data);
+    } catch (error) {
+        console.warn(error);
+    }
+}
+
+async function saveBoard() {
+    const data = collectBoardData();
+    saveLocalBoard();
+
+    try {
+        await db.collection("users").doc(currentUser.uid).collection("settings").doc("taktik_board").set({
+            ...data,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        setStatus("✅ Papan taktik berhasil disimpan ke cloud.");
+        alert("✅ Papan taktik berhasil disimpan.");
+    } catch (error) {
+        alert("Gagal simpan cloud, tetapi data lokal tetap tersimpan: " + error.message);
+    }
+}
+
+async function loadBoard() {
+    try {
+        const doc = await db.collection("users").doc(currentUser.uid).collection("settings").doc("taktik_board").get();
+
+        if (doc.exists) {
+            applyBoardData(doc.data());
+            saveLocalBoard();
+            setStatus("✅ Papan taktik berhasil dimuat dari cloud.");
+            return;
+        }
+
+        loadLocalBoard();
+        setStatus("Data cloud belum ada. Mencoba memuat data lokal.");
+    } catch (error) {
+        loadLocalBoard();
+        alert("Gagal muat cloud. Data lokal dimuat jika tersedia.");
+    }
+}
+
+function resetBoard() {
+    if (!confirm("Reset posisi papan taktik?")) return;
+
+    applyFormation();
+    document.getElementById("strategyTitle").value = "Strategi Pertandingan";
+    document.getElementById("coachNote").value = "";
+    updateDisplayTitle();
+    setStatus("Papan taktik direset.");
+}
+
+async function exportBoard() {
+    const area = document.getElementById("captureArea");
+
+    try {
+        const canvas = await html2canvas(area, {
+            backgroundColor: "#0f172a",
+            scale: 2,
+            useCORS: true
+        });
+
+        const url = canvas.toDataURL("image/png");
+        const a = document.createElement("a");
+
+        a.href = url;
+        a.download = "Papan_Taktik_FutsalPro.png";
+
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        setStatus("✅ Papan taktik berhasil diexport menjadi gambar.");
+    } catch (error) {
+        alert("Gagal export gambar: " + error.message);
+    }
+}
+
+window.addEventListener("resize", function() {
+    [...document.querySelectorAll(".player, .ball")].forEach(el => {
+        const x = Number(el.dataset.x || 50);
+        const y = Number(el.dataset.y || 50);
+        setElementPercent(el, x, y);
+    });
+});
+</script>
+</body>
+</html>

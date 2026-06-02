@@ -1,0 +1,454 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "super_admin";
+    }
+
+    function isValidScore(value) {
+      return value is number && value >= 0 && value <= 100;
+    }
+
+    function isValidGrade(value) {
+      return value == "A" || value == "B" || value == "C" || value == "D" || value == "-";
+    }
+
+    function isValidKategori(value) {
+      return value == "senior" || value == "junior" || value == "-";
+    }
+
+    function isValidPosisi(value) {
+      return value == "Anchor" || value == "Flank" || value == "Pivot" || value == "Kiper" || value == "-";
+    }
+
+    function validOptionalString(fieldName, maxSize) {
+      return !(fieldName in request.resource.data) ||
+        (request.resource.data[fieldName] is string && request.resource.data[fieldName].size() <= maxSize);
+    }
+
+    function validOptionalTimestamp(fieldName) {
+      return !(fieldName in request.resource.data) ||
+        request.resource.data[fieldName] is timestamp;
+    }
+
+    function isValidUserProfile() {
+      return request.resource.data.keys().hasOnly([
+          "displayName",
+          "email",
+          "role",
+          "createdAt",
+          "updatedAt"
+        ])
+        && validOptionalString("displayName", 150)
+        && validOptionalString("email", 150)
+        && validOptionalString("role", 50)
+        && validOptionalTimestamp("createdAt")
+        && validOptionalTimestamp("updatedAt");
+    }
+
+    function isValidSelfUserProfile() {
+      return isValidUserProfile()
+        && (
+          !("role" in request.resource.data) ||
+          request.resource.data.role == "user" ||
+          (resource.data.role == "super_admin" && request.resource.data.role == "super_admin")
+        );
+    }
+
+    function isValidSuperAdminUserProfile() {
+      return isValidUserProfile()
+        && (
+          !("role" in request.resource.data) ||
+          request.resource.data.role == "user" ||
+          request.resource.data.role == "super_admin"
+        );
+    }
+
+    function isValidRapor(raporId) {
+      return request.resource.data.keys().hasOnly([
+          "id",
+          "nama",
+          "kelas",
+          "kategori",
+          "tanggal",
+          "posisi",
+          "teknik",
+          "fisik",
+          "taktik",
+          "mental",
+          "rata",
+          "grade",
+          "catatan",
+          "rekomendasi",
+          "updatedAtLocal",
+          "createdAt",
+          "updatedAt"
+        ])
+        && request.resource.data.id == raporId
+        && request.resource.data.id is string
+        && request.resource.data.id.size() <= 200
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() <= 150
+        && request.resource.data.kelas is string
+        && request.resource.data.kelas.size() <= 50
+        && request.resource.data.tanggal is string
+        && request.resource.data.tanggal.size() <= 30
+        && isValidKategori(request.resource.data.kategori)
+        && isValidPosisi(request.resource.data.posisi)
+        && isValidScore(request.resource.data.teknik)
+        && isValidScore(request.resource.data.fisik)
+        && isValidScore(request.resource.data.taktik)
+        && isValidScore(request.resource.data.mental)
+        && isValidScore(request.resource.data.rata)
+        && isValidGrade(request.resource.data.grade)
+        && validOptionalString("catatan", 3000)
+        && validOptionalString("rekomendasi", 3000)
+        && validOptionalString("updatedAtLocal", 100)
+        && validOptionalTimestamp("createdAt")
+        && validOptionalTimestamp("updatedAt");
+    }
+
+    function isValidPlayer(playerId) {
+      return request.resource.data.keys().hasOnly([
+          "id",
+          "nama",
+          "kelas",
+          "jenjang",
+          "kategori",
+          "posisi",
+          "nomor",
+          "updatedAtLocal",
+          "createdAt",
+          "updatedAt"
+        ])
+        && request.resource.data.id == playerId
+        && request.resource.data.id is string
+        && request.resource.data.id.size() <= 200
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() >= 1
+        && request.resource.data.nama.size() <= 150
+        && request.resource.data.kelas is string
+        && request.resource.data.kelas.size() <= 50
+        && request.resource.data.jenjang is string
+        && request.resource.data.jenjang.size() <= 50
+        && isValidKategori(request.resource.data.kategori)
+        && isValidPosisi(request.resource.data.posisi)
+        && validOptionalString("nomor", 30)
+        && validOptionalString("updatedAtLocal", 100)
+        && validOptionalTimestamp("createdAt")
+        && validOptionalTimestamp("updatedAt");
+    }
+
+    function isValidOldAttendance(attendanceId) {
+      return request.resource.data.keys().hasOnly([
+          "id",
+          "tanggal",
+          "judul",
+          "catatan",
+          "records",
+          "totalHadir",
+          "totalIzin",
+          "totalSakit",
+          "totalAlpa",
+          "createdAt",
+          "updatedAt",
+          "updatedAtLocal"
+        ])
+        && request.resource.data.id == attendanceId
+        && request.resource.data.id is string
+        && request.resource.data.id.size() <= 200
+        && request.resource.data.tanggal is string
+        && request.resource.data.tanggal.size() <= 30
+        && request.resource.data.judul is string
+        && request.resource.data.judul.size() <= 120
+        && request.resource.data.records is list
+        && request.resource.data.records.size() <= 3000
+        && request.resource.data.totalHadir is number
+        && request.resource.data.totalIzin is number
+        && request.resource.data.totalSakit is number
+        && request.resource.data.totalAlpa is number
+        && validOptionalString("catatan", 3000)
+        && validOptionalString("updatedAtLocal", 100)
+        && validOptionalTimestamp("createdAt")
+        && validOptionalTimestamp("updatedAt");
+    }
+
+    function isValidAttendanceSession(sessionId) {
+      return request.resource.data.keys().hasOnly([
+          "id",
+          "tanggal",
+          "judul",
+          "catatan",
+          "totalHadir",
+          "totalIzin",
+          "totalSakit",
+          "totalAlpa",
+          "totalRecords",
+          "createdAt",
+          "updatedAt",
+          "updatedAtLocal"
+        ])
+        && request.resource.data.id == sessionId
+        && request.resource.data.id is string
+        && request.resource.data.id.size() <= 200
+        && request.resource.data.tanggal is string
+        && request.resource.data.tanggal.size() <= 30
+        && request.resource.data.judul is string
+        && request.resource.data.judul.size() <= 120
+        && request.resource.data.totalHadir is number
+        && request.resource.data.totalIzin is number
+        && request.resource.data.totalSakit is number
+        && request.resource.data.totalAlpa is number
+        && request.resource.data.totalRecords is number
+        && validOptionalString("catatan", 3000)
+        && validOptionalString("updatedAtLocal", 100)
+        && validOptionalTimestamp("createdAt")
+        && validOptionalTimestamp("updatedAt");
+    }
+
+    function isValidAttendanceRecord() {
+      return request.resource.data.keys().hasOnly([
+          "playerId",
+          "nama",
+          "kelas",
+          "kategori",
+          "posisi",
+          "status",
+          "metode",
+          "scanAtLocal",
+          "scanAt",
+          "createdAt",
+          "updatedAt",
+          "updatedAtLocal"
+        ])
+        && request.resource.data.playerId is string
+        && request.resource.data.playerId.size() <= 200
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() <= 150
+        && request.resource.data.kelas is string
+        && request.resource.data.kelas.size() <= 50
+        && isValidKategori(request.resource.data.kategori)
+        && isValidPosisi(request.resource.data.posisi)
+        && (
+          request.resource.data.status == "Hadir" ||
+          request.resource.data.status == "Izin" ||
+          request.resource.data.status == "Sakit" ||
+          request.resource.data.status == "Alpa"
+        )
+        && (
+          request.resource.data.metode == "manual" ||
+          request.resource.data.metode == "barcode" ||
+          request.resource.data.metode == "-"
+        )
+        && validOptionalString("scanAtLocal", 100)
+        && validOptionalString("updatedAtLocal", 100)
+        && validOptionalTimestamp("scanAt")
+        && validOptionalTimestamp("createdAt")
+        && validOptionalTimestamp("updatedAt");
+    }
+
+    function isValidTarget(targetId) {
+      return request.resource.data.keys().hasOnly([
+          "id",
+          "playerId",
+          "nama",
+          "kelas",
+          "kategori",
+          "aspek",
+          "target",
+          "deadline",
+          "status",
+          "progress",
+          "catatan",
+          "createdAt",
+          "updatedAt",
+          "updatedAtLocal",
+          "selesaiAtLocal"
+        ])
+        && request.resource.data.id == targetId
+        && request.resource.data.id is string
+        && request.resource.data.id.size() <= 200
+        && request.resource.data.playerId is string
+        && request.resource.data.playerId.size() <= 200
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() <= 150
+        && request.resource.data.kelas is string
+        && request.resource.data.kelas.size() <= 50
+        && isValidKategori(request.resource.data.kategori)
+        && request.resource.data.aspek is string
+        && request.resource.data.aspek.size() <= 80
+        && request.resource.data.target is string
+        && request.resource.data.target.size() <= 3000
+        && request.resource.data.deadline is string
+        && request.resource.data.deadline.size() <= 30
+        && (
+          request.resource.data.status == "belum" ||
+          request.resource.data.status == "proses" ||
+          request.resource.data.status == "selesai"
+        )
+        && request.resource.data.progress is number
+        && request.resource.data.progress >= 0
+        && request.resource.data.progress <= 100
+        && validOptionalString("catatan", 3000)
+        && validOptionalString("updatedAtLocal", 100)
+        && validOptionalString("selesaiAtLocal", 100)
+        && validOptionalTimestamp("createdAt")
+        && validOptionalTimestamp("updatedAt");
+    }
+
+    function isValidAudit() {
+      return request.resource.data.keys().hasOnly([
+          "action",
+          "entity",
+          "entityId",
+          "detail",
+          "actorEmail",
+          "createdAt",
+          "createdAtLocal"
+        ])
+        && request.resource.data.action is string
+        && request.resource.data.action.size() <= 80
+        && request.resource.data.entity is string
+        && request.resource.data.entity.size() <= 80
+        && request.resource.data.entityId is string
+        && request.resource.data.entityId.size() <= 200
+        && request.resource.data.detail is string
+        && request.resource.data.detail.size() <= 3000
+        && request.resource.data.actorEmail is string
+        && request.resource.data.actorEmail.size() <= 150
+        && request.resource.data.createdAtLocal is string
+        && request.resource.data.createdAtLocal.size() <= 100
+        && request.resource.data.createdAt == request.time;
+    }
+
+    function isValidProfileSetting() {
+      return request.resource.data.keys().hasOnly([
+          "teamName",
+          "schoolName",
+          "academicYear",
+          "coachName",
+          "locationText",
+          "tagline",
+          "logoDataUrl",
+          "logoUrl",
+          "logoPath",
+          "updatedAtLocal",
+          "createdAt",
+          "updatedAt"
+        ])
+        && validOptionalString("teamName", 150)
+        && validOptionalString("schoolName", 150)
+        && validOptionalString("academicYear", 50)
+        && validOptionalString("coachName", 150)
+        && validOptionalString("locationText", 200)
+        && validOptionalString("tagline", 300)
+        && validOptionalString("logoDataUrl", 350000)
+        && validOptionalString("logoUrl", 1000)
+        && validOptionalString("logoPath", 500)
+        && validOptionalString("updatedAtLocal", 100)
+        && validOptionalTimestamp("createdAt")
+        && validOptionalTimestamp("updatedAt");
+    }
+
+    function isValidTaktikBoard() {
+      return request.resource.data.keys().hasOnly([
+          "title",
+          "note",
+          "formationA",
+          "formationB",
+          "items",
+          "updatedAtLocal",
+          "updatedAt"
+        ])
+        && validOptionalString("title", 150)
+        && validOptionalString("note", 3000)
+        && validOptionalString("formationA", 30)
+        && validOptionalString("formationB", 30)
+        && request.resource.data.items is map
+        && request.resource.data.items.size() <= 30
+        && validOptionalString("updatedAtLocal", 100)
+        && validOptionalTimestamp("updatedAt");
+    }
+
+    match /users/{userId} {
+      allow get, list: if isOwner(userId) || isSuperAdmin();
+      allow create: if (isOwner(userId) && isValidSelfUserProfile()) || (isSuperAdmin() && isValidSuperAdminUserProfile());
+      allow update: if (isOwner(userId) && isValidSelfUserProfile()) || (isSuperAdmin() && isValidSuperAdminUserProfile());
+      allow delete: if isOwner(userId) || isSuperAdmin();
+
+      match /rapor_pemain/{raporId} {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidRapor(raporId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /players/{playerId} {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidPlayer(playerId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /attendance/{attendanceId} {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidOldAttendance(attendanceId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /attendance_sessions/{sessionId} {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidAttendanceSession(sessionId);
+        allow delete: if isOwner(userId);
+
+        match /records/{recordId} {
+          allow get, list: if isOwner(userId);
+          allow create, update: if isOwner(userId) && request.resource.data.playerId == recordId && isValidAttendanceRecord();
+          allow delete: if isOwner(userId);
+        }
+      }
+
+      match /targets/{targetId} {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidTarget(targetId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /audit_logs/{logId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidAudit();
+        allow update, delete: if false;
+      }
+
+      match /settings/profile {
+        allow get, list: if isOwner(userId) || isSuperAdmin();
+        allow create, update: if (isOwner(userId) || isSuperAdmin()) && isValidProfileSetting();
+        allow delete: if isOwner(userId) || isSuperAdmin();
+      }
+
+      match /settings/taktik_board {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidTaktikBoard();
+        allow delete: if isOwner(userId);
+      }
+
+      match /settings/{settingId} {
+        allow get, list: if isOwner(userId);
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FutsalPro Premium - Login</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- FIREBASE SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark: #07111f;
+            --dark2: #111827;
+            --card: rgba(15, 23, 42, 0.78);
+            --border: rgba(255, 255, 255, 0.10);
+            --text: #ffffff;
+            --muted: #94a3b8;
+            --soft: #cbd5e1;
+            --cyan: #22d3ee;
+            --blue: #3b82f6;
+            --green: #10b981;
+            --yellow: #fbbf24;
+            --red: #ef4444;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            background:
+                linear-gradient(135deg, rgba(2, 6, 23, 0.92), rgba(15, 23, 42, 0.86)),
+                url("stadion-futsal.jpg");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 18% 18%, rgba(34, 211, 238, 0.20), transparent 32%),
+                radial-gradient(circle at 82% 78%, rgba(59, 130, 246, 0.18), transparent 34%),
+                linear-gradient(to bottom, rgba(2, 6, 23, 0.10), rgba(2, 6, 23, 0.76));
+            z-index: -2;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+            background-size: 90px 90px;
+            opacity: 0.18;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+        }
+
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(18px);
+            background: rgba(2, 6, 23, 0.70);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .top-nav-inner {
+            min-height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 12px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .brand-mark {
+            width: 46px;
+            height: 46px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(59, 130, 246, 0.22));
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            font-size: 22px;
+        }
+
+        .brand-text strong {
+            display: block;
+            font-size: 18px;
+            font-weight: 900;
+            line-height: 1.1;
+        }
+
+        .brand-text span {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 14px;
+            padding: 12px 16px;
+            color: white;
+            font-weight: 800;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: 0.22s;
+            font-size: 13px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #06b6d4, #3b82f6);
+            box-shadow: 0 12px 28px rgba(59, 130, 246, 0.28);
+        }
+
+        .btn-green {
+            background: linear-gradient(90deg, #10b981, #059669);
+            box-shadow: 0 12px 28px rgba(16, 185, 129, 0.22);
+        }
+
+        .btn-dark {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .hero {
+            min-height: calc(100vh - 76px);
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 34px;
+            align-items: center;
+            padding: 40px 0 56px;
+        }
+
+        .hero-copy {
+            min-width: 0;
+        }
+
+        .premium-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 14px;
+            border-radius: 999px;
+            background: rgba(34, 211, 238, 0.12);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            color: #bae6fd;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 6vw, 76px);
+            line-height: 0.98;
+            letter-spacing: -2px;
+            font-weight: 900;
+            max-width: 760px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: var(--cyan);
+            text-shadow: 0 0 28px rgba(34, 211, 238, 0.28);
+        }
+
+        .hero p {
+            max-width: 660px;
+            color: #dbeafe;
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 22px;
+        }
+
+        .hero-feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin: 26px 0;
+            max-width: 720px;
+        }
+
+        .hero-feature {
+            padding: 14px;
+            border-radius: 18px;
+            background: rgba(15, 23, 42, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            backdrop-filter: blur(16px);
+        }
+
+        .hero-feature strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .hero-feature span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .slider-panel {
+            position: relative;
+            border-radius: 34px;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.70);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            backdrop-filter: blur(22px);
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+        }
+
+        .slider-panel::before {
+            content: "";
+            position: absolute;
+            inset: -80px;
+            background:
+                radial-gradient(circle at top left, rgba(34, 211, 238, 0.18), transparent 32%),
+                radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.18), transparent 32%);
+            pointer-events: none;
+        }
+
+        .slider-window {
+            position: relative;
+            z-index: 2;
+            height: 540px;
+            border-radius: 26px;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at center, rgba(34, 211, 238, 0.12), transparent 35%),
+                linear-gradient(135deg, #020617, #0f172a);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transform: scale(1.01);
+            transition: opacity 1s ease, transform 1.5s ease;
+            background:
+                radial-gradient(circle at center, rgba(34, 211, 238, 0.14), transparent 35%),
+                linear-gradient(135deg, #020617, #0f172a);
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center top;
+            display: block;
+            padding: 14px 14px 120px;
+            background:
+                radial-gradient(circle at center, rgba(34, 211, 238, 0.10), transparent 35%),
+                linear-gradient(135deg, #020617, #0f172a);
+        }
+
+        .slide::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(to top, rgba(2, 6, 23, 0.98), rgba(2, 6, 23, 0.18) 42%, rgba(2, 6, 23, 0.08)),
+                radial-gradient(circle at center, transparent, rgba(2, 6, 23, 0.24));
+            pointer-events: none;
+        }
+
+        .slide-caption {
+            position: absolute;
+            z-index: 3;
+            left: 22px;
+            right: 22px;
+            bottom: 22px;
+        }
+
+        .slide-caption span {
+            display: inline-flex;
+            padding: 7px 10px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            color: #111827;
+            font-weight: 900;
+            font-size: 11px;
+            margin-bottom: 10px;
+        }
+
+        .slide-caption h2 {
+            font-size: 30px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .slide-caption p {
+            color: #cbd5e1;
+            line-height: 1.6;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .slider-dots {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .slider-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.22);
+            transition: 0.25s;
+        }
+
+        .slider-dot.active {
+            width: 28px;
+            background: var(--cyan);
+        }
+
+        .section {
+            padding: 70px 0;
+        }
+
+        .section-head {
+            max-width: 720px;
+            margin-bottom: 24px;
+        }
+
+        .section-head h2 {
+            font-size: clamp(30px, 4vw, 46px);
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .section-head p {
+            color: var(--soft);
+            line-height: 1.8;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .feature-card {
+            padding: 18px;
+            border-radius: 22px;
+            background: rgba(15, 23, 42, 0.66);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            backdrop-filter: blur(16px);
+            min-height: 170px;
+        }
+
+        .feature-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+            background: rgba(34, 211, 238, 0.12);
+            border: 1px solid rgba(34, 211, 238, 0.18);
+            margin-bottom: 14px;
+            font-size: 22px;
+        }
+
+        .feature-card h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .login-section {
+            padding: 70px 0 90px;
+        }
+
+        .login-shell {
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .login-side {
+            border-radius: 30px;
+            background:
+                linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(59, 130, 246, 0.10)),
+                rgba(15, 23, 42, 0.74);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            backdrop-filter: blur(20px);
+            padding: 28px;
+            min-height: 420px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .login-side h2 {
+            font-size: 34px;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .login-side p {
+            color: var(--soft);
+            line-height: 1.8;
+        }
+
+        .login-stats {
+            display: grid;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .login-stat {
+            padding: 14px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .login-stat strong {
+            display: block;
+            font-size: 24px;
+            margin-bottom: 3px;
+        }
+
+        .login-stat span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .login-card {
+            border-radius: 30px;
+            padding: 30px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            backdrop-filter: blur(22px);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.36);
+        }
+
+        .login-card h2 {
+            font-size: 30px;
+            font-weight: 900;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .login-card .login-sub {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .mini-slider {
+            height: 170px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            background:
+                radial-gradient(circle at center, rgba(34, 211, 238, 0.14), transparent 35%),
+                linear-gradient(135deg, #020617, #0f172a);
+        }
+
+        .mini-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.8s;
+            background:
+                radial-gradient(circle at center, rgba(34, 211, 238, 0.14), transparent 35%),
+                linear-gradient(135deg, #020617, #0f172a);
+        }
+
+        .mini-slide.active {
+            opacity: 1;
+        }
+
+        .mini-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center top;
+            padding: 8px 8px 45px;
+            display: block;
+        }
+
+        .mini-slide::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(2, 6, 23, 0.92), rgba(2, 6, 23, 0.05));
+            pointer-events: none;
+        }
+
+        .mini-caption {
+            position: absolute;
+            z-index: 3;
+            left: 16px;
+            bottom: 13px;
+            font-weight: 900;
+            font-size: 18px;
+        }
+
+        .status-box {
+            display: none;
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.55;
+            font-weight: 700;
+        }
+
+        .status-box.show {
+            display: block;
+        }
+
+        .status-info {
+            background: rgba(59, 130, 246, 0.13);
+            border: 1px solid rgba(59, 130, 246, 0.30);
+            color: #bfdbfe;
+        }
+
+        .status-success {
+            background: rgba(16, 185, 129, 0.13);
+            border: 1px solid rgba(16, 185, 129, 0.30);
+            color: #bbf7d0;
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.13);
+            border: 1px solid rgba(239, 68, 68, 0.30);
+            color: #fecaca;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #dbeafe;
+            font-weight: 800;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .input-wrapper {
+            border-radius: 16px;
+            background: rgba(2, 6, 23, 0.70);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            overflow: hidden;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: rgba(34, 211, 238, 0.60);
+            box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.08);
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 16px 17px;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .input-wrapper input::placeholder {
+            color: #64748b;
+        }
+
+        .login-buttons {
+            display: grid;
+            gap: 11px;
+            margin-top: 20px;
+        }
+
+        .login-note {
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.65;
+            text-align: center;
+        }
+
+        .footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 24px 0;
+            color: #64748b;
+            font-size: 12px;
+            text-align: center;
+            background: rgba(2, 6, 23, 0.45);
+        }
+
+        @media (max-width: 980px) {
+            .hero,
+            .login-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .slider-window {
+                height: 500px;
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 620px) {
+            .top-nav-inner {
+                height: auto;
+                padding: 14px 0;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .nav-actions {
+                width: 100%;
+            }
+
+            .nav-actions .btn {
+                flex: 1;
+            }
+
+            .hero {
+                padding-top: 28px;
+            }
+
+            .hero-feature-grid,
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .slider-window {
+                height: 420px;
+            }
+
+            .slide img {
+                padding: 12px 10px 130px;
+            }
+
+            .slide-caption h2 {
+                font-size: 23px;
+            }
+
+            .login-card,
+            .login-side {
+                padding: 22px;
+                border-radius: 24px;
+            }
+
+            .mini-slider {
+                height: 155px;
+            }
+
+            .mini-slide img {
+                padding: 8px 8px 48px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="top-nav">
+        <div class="container top-nav-inner">
+            <a href="#beranda" class="brand">
+                <div class="brand-mark">⚽</div>
+                <div class="brand-text">
+                    <strong>FutsalPro</strong>
+                    <span>Premium Management System</span>
+                </div>
+            </a>
+
+            <div class="nav-actions">
+                <a href="#fitur" class="btn btn-dark">✨ Fitur</a>
+                <a href="#login" class="btn btn-primary">Masuk Aplikasi</a>
+            </div>
+        </div>
+    </header>
+
+    <main id="beranda">
+        <section class="container hero">
+            <div class="hero-copy">
+                <div class="premium-pill">🚀 APLIKASI FUTSAL PREMIUM MULTI USER</div>
+
+                <h1>Kelola Tim Futsal Seperti <span>Akademi Profesional</span></h1>
+
+                <p>
+                    FutsalPro membantu sekolah, akademi, klub, dan pelatih mengelola atlet, nilai rapor,
+                    absensi barcode, target perkembangan, program latihan, analitik, dan laporan siap cetak.
+                </p>
+
+                <div class="hero-feature-grid">
+                    <div class="hero-feature">
+                        <strong>📊 Rapor & Analitik</strong>
+                        <span>Nilai teknik, fisik, taktik, mental, top atlet, dan rekap semester.</span>
+                    </div>
+
+                    <div class="hero-feature">
+                        <strong>🎫 Absensi Barcode</strong>
+                        <span>Kartu barcode premium untuk scan hadir per sesi latihan.</span>
+                    </div>
+
+                    <div class="hero-feature">
+                        <strong>🏫 Branding Sekolah</strong>
+                        <span>Logo dan nama sekolah otomatis masuk ke kartu dan laporan.</span>
+                    </div>
+
+                    <div class="hero-feature">
+                        <strong>📅 Program Latihan</strong>
+                        <span>Panduan latihan 24 pertemuan dengan video YouTube otomatis.</span>
+                    </div>
+                </div>
+
+                <div class="hero-buttons">
+                    <a href="#login" class="btn btn-primary">🚪 Mulai Masuk</a>
+                    <a href="#fitur" class="btn btn-dark">Lihat Fitur Premium</a>
+                </div>
+            </div>
+
+            <div class="slider-panel">
+                <div class="slider-window">
+                    <div class="slide active">
+                        <img src="ronaldo.jpg" alt="Ronaldo">
+                        <div class="slide-caption">
+                            <span>ELITE MENTALITY</span>
+                            <h2>Disiplin, cepat, dan kompetitif.</h2>
+                            <p>Bangun budaya latihan serius dengan data, target, dan evaluasi yang jelas.</p>
+                        </div>
+                    </div>
+
+                    <div class="slide">
+                        <img src="messi.jpg" alt="Messi">
+                        <div class="slide-caption">
+                            <span>GAME INTELLIGENCE</span>
+                            <h2>Teknik, visi, dan keputusan.</h2>
+                            <p>Pantau perkembangan atlet dari latihan sampai laporan akhir semester.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slider-dots">
+                    <div class="slider-dot active"></div>
+                    <div class="slider-dot"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="fitur" class="container section">
+            <div class="section-head">
+                <h2>Fitur yang Membuat Aplikasi Terlihat Berbayar Tinggi</h2>
+                <p>
+                    Semua fitur dirancang untuk penggunaan banyak sekolah atau klub. Setiap akun punya data sendiri,
+                    sehingga data antar pengguna tidak tercampur.
+                </p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">👥</div>
+                    <h3>Database Atlet</h3>
+                    <p>Tambah atlet manual, upload massal CSV, kelas/rombel, jenjang, kategori, posisi, dan nomor.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📋</div>
+                    <h3>Rapor Atlet</h3>
+                    <p>Penilaian teknik, fisik, taktik, mental, catatan pelatih, dan rekomendasi latihan.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <h3>Absensi Barcode</h3>
+                    <p>Scan barcode lewat HP pelatih, anti scan ganda untuk tanggal dan sesi yang sama.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎫</div>
+                    <h3>Kartu Barcode</h3>
+                    <p>Kartu identitas atlet dengan desain premium, logo sekolah, nama tim, kelas, dan barcode.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Analitik</h3>
+                    <p>Rata-rata tim, pemain terbaik, tren nilai, top atlet, dan export laporan.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🖨</div>
+                    <h3>Laporan PDF</h3>
+                    <p>Cetak laporan nilai dan absensi bulanan, triwulan, semester, dan tahunan.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Target Atlet</h3>
+                    <p>Buat target perkembangan individu, status progres, deadline, dan catatan pelatih.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🛡</div>
+                    <h3>Riwayat Data</h3>
+                    <p>Audit log untuk aktivitas penting agar penggunaan jangka panjang lebih aman.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="login" class="container login-section">
+            <div class="login-shell">
+                <div class="login-side">
+                    <div>
+                        <div class="premium-pill">🔐 LOGIN AREA</div>
+                        <h2>Masuk ke Dashboard Premium</h2>
+                        <p>
+                            Gunakan akun Firebase Authentication. Setelah login, setiap sekolah atau klub akan masuk ke data miliknya sendiri.
+                        </p>
+                    </div>
+
+                    <div class="login-stats">
+                        <div class="login-stat">
+                            <strong>Multi User</strong>
+                            <span>Setiap akun punya data atlet, rapor, absensi, dan identitas sendiri.</span>
+                        </div>
+
+                        <div class="login-stat">
+                            <strong>Private Cloud</strong>
+                            <span>Data tersimpan di Firestore berdasarkan UID pengguna.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="login-card">
+                    <div class="mini-slider">
+                        <div class="mini-slide active">
+                            <img src="ronaldo.jpg" alt="Ronaldo">
+                            <div class="mini-caption">Ronaldo Mentality</div>
+                        </div>
+
+                        <div class="mini-slide">
+                            <img src="messi.jpg" alt="Messi">
+                            <div class="mini-caption">Messi Intelligence</div>
+                        </div>
+                    </div>
+
+                    <h2>Futsal<span style="color:#22d3ee;">Pro</span></h2>
+
+                    <div class="login-sub">
+                        Performance & Management System untuk sekolah, akademi, klub, dan pelatih futsal.
+                    </div>
+
+                    <div id="statusBox" class="status-box"></div>
+
+                    <div class="input-group">
+                        <label>Email Pengguna</label>
+                        <div class="input-wrapper">
+                            <input type="email" id="email" placeholder="Masukkan email pengguna">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="password" placeholder="Masukkan password">
+                        </div>
+                    </div>
+
+                    <div class="login-buttons">
+                        <button id="btnLogin" onclick="loginUser()" class="btn btn-primary">MASUK ARENA</button>
+                        <button id="btnRegister" onclick="showAdminRegisterInfo()" class="btn btn-green">MINTA AKUN KE ADMIN</button>
+                        <button id="btnForgot" onclick="forgotPassword()" class="btn btn-dark">LUPA PASSWORD</button>
+                    </div>
+
+                    <div class="login-note">
+                        Pastikan Email/Password sudah aktif di Firebase Authentication.
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        &copy; 2025 FutsalPro Premium. Sistem manajemen futsal untuk sekolah, akademi, klub, dan pelatih.
+    </footer>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBcWiRPmz3T8dNZVNlZC6vOB0jmVFT2Aew",
+            authDomain: "futsal-taktik-rendirahadian.firebaseapp.com",
+            projectId: "futsal-taktik-rendirahadian",
+            storageBucket: "futsal-taktik-rendirahadian.firebasestorage.app",
+            messagingSenderId: "227357676622",
+            appId: "1:227357676622:web:83c11065c2f0521f269f1f"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const statusBox = document.getElementById("statusBox");
+        const btnLogin = document.getElementById("btnLogin");
+        const btnRegister = document.getElementById("btnRegister");
+        const btnForgot = document.getElementById("btnForgot");
+
+        let slideIndex = 0;
+
+        function runSlider() {
+            const slides = document.querySelectorAll(".slide");
+            const dots = document.querySelectorAll(".slider-dot");
+            const miniSlides = document.querySelectorAll(".mini-slide");
+
+            if (!slides.length) return;
+
+            slideIndex = (slideIndex + 1) % slides.length;
+
+            slides.forEach((slide, index) => {
+                slide.classList.toggle("active", index === slideIndex);
+            });
+
+            dots.forEach((dot, index) => {
+                dot.classList.toggle("active", index === slideIndex);
+            });
+
+            miniSlides.forEach((slide, index) => {
+                slide.classList.toggle("active", index === slideIndex);
+            });
+        }
+
+        setInterval(runSlider, 3800);
+
+        function setStatus(message, type = "info") {
+            statusBox.className = "status-box show";
+
+            if (type === "success") {
+                statusBox.classList.add("status-success");
+            } else if (type === "error") {
+                statusBox.classList.add("status-error");
+            } else {
+                statusBox.classList.add("status-info");
+            }
+
+            statusBox.innerText = message;
+        }
+
+        function resetStatus() {
+            statusBox.className = "status-box";
+            statusBox.innerText = "";
+        }
+
+        function showAdminRegisterInfo() {
+            setStatus("Pendaftaran akun baru sekarang dibuat oleh Super Admin. Hubungi pengelola aplikasi untuk dibuatkan akun sekolah.", "info");
+        }
+
+        function setLoading(isLoading, loginText = "MASUK ARENA") {
+            btnLogin.disabled = isLoading;
+            btnRegister.disabled = isLoading;
+            btnForgot.disabled = isLoading;
+            btnLogin.innerText = isLoading ? "MEMPROSES..." : loginText;
+        }
+
+        function getEmail() {
+            return document.getElementById("email").value.trim();
+        }
+
+        function getPassword() {
+            return document.getElementById("password").value;
+        }
+
+        function validateInput(requirePassword = true) {
+            const email = getEmail();
+            const password = getPassword();
+
+            if (!email) {
+                setStatus("Email wajib diisi.", "error");
+                return false;
+            }
+
+            if (requirePassword && !password) {
+                setStatus("Password wajib diisi.", "error");
+                return false;
+            }
+
+            return true;
+        }
+
+        async function saveUserProfile(user) {
+            if (!user) return;
+
+            try {
+                await db.collection("users").doc(user.uid).set({
+                    email: user.email || "",
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+            } catch (error) {
+                console.warn("Gagal simpan profil user:", error);
+            }
+        }
+
+        async function loginUser() {
+            resetStatus();
+
+            if (!validateInput(true)) return;
+
+            const email = getEmail();
+            const password = getPassword();
+
+            try {
+                setLoading(true);
+                setStatus("Sedang login ke akun Anda...", "info");
+
+                const result = await auth.signInWithEmailAndPassword(email, password);
+                await saveUserProfile(result.user);
+
+                setStatus("Login berhasil. Mengalihkan ke dashboard...", "success");
+
+                setTimeout(() => {
+                    window.location.href = "dashboard.html";
+                }, 800);
+            } catch (error) {
+                console.error(error);
+
+                let msg = "Login gagal. Silakan cek email dan password.";
+
+                if (error.code === "auth/user-not-found") msg = "Akun tidak ditemukan.";
+                if (error.code === "auth/wrong-password") msg = "Password salah.";
+                if (error.code === "auth/invalid-email") msg = "Format email tidak valid.";
+                if (error.code === "auth/too-many-requests") msg = "Terlalu banyak percobaan login. Coba lagi nanti.";
+                if (error.code === "auth/invalid-credential") msg = "Email atau password tidak cocok.";
+
+                setStatus(msg, "error");
+                setLoading(false);
+            }
+        }
+
+        async function registerUser() {
+            resetStatus();
+            showAdminRegisterInfo();
+            return;
+
+            if (!validateInput(true)) return;
+
+            const email = getEmail();
+            const password = getPassword();
+
+            if (password.length < 6) {
+                setStatus("Password minimal 6 karakter.", "error");
+                return;
+            }
+
+            try {
+                setLoading(true);
+                setStatus("Sedang membuat akun baru...", "info");
+
+                const result = await auth.createUserWithEmailAndPassword(email, password);
+
+                await db.collection("users").doc(result.user.uid).set({
+                    email: result.user.email || "",
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+
+                setStatus("Akun berhasil dibuat. Mengalihkan ke dashboard...", "success");
+
+                setTimeout(() => {
+                    window.location.href = "dashboard.html";
+                }, 900);
+            } catch (error) {
+                console.error(error);
+
+                let msg = "Pendaftaran gagal.";
+
+                if (error.code === "auth/email-already-in-use") msg = "Email ini sudah terdaftar.";
+                if (error.code === "auth/invalid-email") msg = "Format email tidak valid.";
+                if (error.code === "auth/weak-password") msg = "Password terlalu lemah. Minimal 6 karakter.";
+
+                setStatus(msg, "error");
+                setLoading(false);
+            }
+        }
+
+        async function forgotPassword() {
+            resetStatus();
+
+            if (!validateInput(false)) return;
+
+            try {
+                setLoading(true);
+                await auth.sendPasswordResetEmail(getEmail());
+                setStatus("Link reset password sudah dikirim ke email Anda.", "success");
+                setLoading(false);
+            } catch (error) {
+                console.error(error);
+
+                let msg = "Gagal mengirim reset password.";
+
+                if (error.code === "auth/user-not-found") msg = "Email belum terdaftar.";
+                if (error.code === "auth/invalid-email") msg = "Format email tidak valid.";
+
+                setStatus(msg, "error");
+                setLoading(false);
+            }
+        }
+
+        auth.onAuthStateChanged(function(user) {
+            if (user) {
+                window.location.href = "dashboard.html";
+            }
+        });
+
+        document.getElementById("password").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                loginUser();
+            }
+        });
+
+        document.getElementById("email").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                loginUser();
+            }
+        });
+    </script>
+</body>
+</html>

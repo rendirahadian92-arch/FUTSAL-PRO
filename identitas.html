@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identitas Tim / Sekolah - FutsalPro</title>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(34, 211, 238, 0.16), transparent 32%),
+                radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.16), transparent 32%),
+                #111827;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: rgba(31, 41, 55, 0.92);
+            border-bottom: 1px solid #374151;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(16px);
+        }
+
+        .topbar-inner,
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 18px 20px;
+        }
+
+        .topbar-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 2px;
+        }
+
+        .btn-blue { background: #2563eb; }
+        .btn-green { background: #059669; }
+        .btn-dark { background: #374151; }
+        .btn-purple { background: #7c3aed; }
+        .btn-red { background: #dc2626; }
+        .btn-yellow { background: #ca8a04; }
+
+        .card {
+            background: rgba(31, 41, 55, 0.88);
+            border: 1px solid #374151;
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 18px;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 16px 45px rgba(0,0,0,0.25);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #374151;
+            background: #111827;
+            color: white;
+            outline: none;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .status {
+            background: rgba(37, 99, 235, 0.15);
+            border: 1px solid rgba(37, 99, 235, 0.4);
+            color: #bfdbfe;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .status.success {
+            background: rgba(5, 150, 105, 0.15);
+            border-color: rgba(5, 150, 105, 0.45);
+            color: #bbf7d0;
+        }
+
+        .status.error {
+            background: rgba(220, 38, 38, 0.15);
+            border-color: rgba(220, 38, 38, 0.45);
+            color: #fecaca;
+        }
+
+        .status.warning {
+            background: rgba(202, 138, 4, 0.18);
+            border-color: rgba(202, 138, 4, 0.45);
+            color: #fde68a;
+        }
+
+        .preview-wrap {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo-preview {
+            width: 140px;
+            height: 140px;
+            border-radius: 22px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex: 0 0 auto;
+        }
+
+        .logo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .identity-preview {
+            flex: 1;
+            min-width: 260px;
+            background:
+                radial-gradient(circle at top left, rgba(34, 211, 238, 0.18), transparent 35%),
+                radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.18), transparent 35%),
+                linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px solid #334155;
+            border-radius: 18px;
+            padding: 18px;
+        }
+
+        .identity-preview h3 {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .identity-preview p {
+            color: #cbd5e1;
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+
+        .identity-preview small {
+            color: #94a3b8;
+        }
+
+        .info-box {
+            padding: 12px;
+            border-radius: 14px;
+            background: rgba(34, 211, 238, 0.10);
+            border: 1px solid rgba(34, 211, 238, 0.20);
+            color: #bae6fd;
+            line-height: 1.6;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .small-note {
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 8px;
+        }
+
+        .size-info {
+            margin-top: 8px;
+            color: #fde68a;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 800px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div>
+                <h1>🏫 Identitas Tim / Sekolah</h1>
+                <small id="userInfo" style="color:#9ca3af;">Memuat akun...</small>
+            </div>
+
+            <div>
+                <a href="dashboard.html" class="btn btn-dark">← Dashboard</a>
+                <a href="barcode.html" class="btn btn-purple">🎫 Kartu Barcode</a>
+                <button class="btn btn-green" onclick="simpanIdentitas()">💾 Simpan Identitas</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="status" class="status">
+            Mode tanpa Firebase Storage aktif. Logo akan dikompres kecil sebelum disimpan ke Firestore.
+        </div>
+
+        <section class="card">
+            <div class="info-box">
+                Perbaikan aktif: logo sekarang dikompres lebih kecil agar tidak melebihi batas Firestore.
+                Gunakan logo yang tidak terlalu besar. Logo akan disimpan di <b>logoDataUrl</b>, sedangkan <b>logoUrl</b> dikosongkan agar data tidak dobel.
+            </div>
+
+            <div class="grid">
+                <div>
+                    <label>Nama Tim</label>
+                    <input type="text" id="teamName" placeholder="Contoh: Futsal Pro Garuda">
+                </div>
+
+                <div>
+                    <label>Nama Sekolah / Instansi</label>
+                    <input type="text" id="schoolName" placeholder="Contoh: SDN 01 Garuda">
+                </div>
+
+                <div>
+                    <label>Tahun Ajaran / Musim</label>
+                    <input type="text" id="academicYear" placeholder="Contoh: 2026/2027">
+                </div>
+
+                <div>
+                    <label>Nama Pelatih / Admin</label>
+                    <input type="text" id="coachName" placeholder="Contoh: Coach Rendi">
+                </div>
+
+                <div>
+                    <label>Kota / Alamat Singkat</label>
+                    <input type="text" id="locationText" placeholder="Contoh: Yogyakarta">
+                </div>
+
+                <div class="full">
+                    <label>Slogan / Tagline</label>
+                    <textarea id="tagline" placeholder="Contoh: Disiplin, Sportif, Juara"></textarea>
+                </div>
+
+                <div class="full">
+                    <label>Upload Logo Tim / Sekolah</label>
+                    <input type="file" id="logoFile" accept="image/*" onchange="previewLogo(this)">
+                    <div class="small-note">
+                        Logo otomatis diperkecil maksimal 220px dan dikompres sampai aman untuk Firestore.
+                    </div>
+                    <div id="logoSizeInfo" class="size-info"></div>
+                </div>
+            </div>
+
+            <div style="margin-top:14px;">
+                <button class="btn btn-green" onclick="simpanIdentitas()">💾 Simpan Identitas</button>
+                <button class="btn btn-red" onclick="hapusLogo()">🗑 Hapus Logo</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="preview-wrap">
+                <div class="logo-preview" id="logoPreviewBox">
+                    <span style="color:#64748b;">Belum ada logo</span>
+                </div>
+
+                <div class="identity-preview">
+                    <h3 id="previewTeamName">Nama Tim</h3>
+                    <p id="previewSchoolName">Nama Sekolah</p>
+                    <p id="previewAcademicYear">Tahun ajaran akan tampil di sini.</p>
+                    <p id="previewTagline">Tagline / slogan akan tampil di sini.</p>
+                    <small id="previewCoachName">Pelatih / Admin</small>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBcWiRPmz3T8dNZVNlZC6vOB0jmVFT2Aew",
+            authDomain: "futsal-taktik-rendirahadian.firebaseapp.com",
+            projectId: "futsal-taktik-rendirahadian",
+            storageBucket: "futsal-taktik-rendirahadian.firebasestorage.app",
+            messagingSenderId: "227357676622",
+            appId: "1:227357676622:web:83c11065c2f0521f269f1f"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        let currentUser = null;
+        let logoDataUrl = "";
+
+        function el(id) {
+            return document.getElementById(id);
+        }
+
+        function clean(v) {
+            return String(v || "").trim();
+        }
+
+        function setStatus(text, type = "info") {
+            const box = el("status");
+            box.className = "status " + type;
+            box.innerText = text;
+        }
+
+        function bytesFromDataUrl(dataUrl) {
+            return Math.round((String(dataUrl || "").length * 3) / 4);
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes) return "0 KB";
+            return Math.round(bytes / 1024) + " KB";
+        }
+
+        function updateLogoSizeInfo() {
+            const bytes = bytesFromDataUrl(logoDataUrl);
+            el("logoSizeInfo").innerText = logoDataUrl ? "Ukuran logo tersimpan: " + formatBytes(bytes) : "";
+        }
+
+        auth.onAuthStateChanged(async function(user) {
+            if (!user) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            currentUser = user;
+            el("userInfo").innerText = user.email || "Pengguna";
+            await muatIdentitas();
+        });
+
+        async function muatIdentitas() {
+            try {
+                const localRaw = localStorage.getItem("futsalpro_identity_" + currentUser.uid);
+                if (localRaw) {
+                    const localData = JSON.parse(localRaw);
+                    isiForm(localData);
+                }
+
+                const doc = await db
+                    .collection("users")
+                    .doc(currentUser.uid)
+                    .collection("settings")
+                    .doc("profile")
+                    .get();
+
+                if (doc.exists) {
+                    const data = doc.data();
+                    isiForm(data);
+                    simpanLocal(data);
+                    setStatus("✅ Identitas berhasil dimuat.", "success");
+                }
+            } catch (error) {
+                console.warn(error);
+                setStatus("Identitas lokal dimuat. Jika cloud belum ada, silakan simpan.", "info");
+            }
+        }
+
+        function isiForm(data) {
+            el("teamName").value = data.teamName || "";
+            el("schoolName").value = data.schoolName || "";
+            el("academicYear").value = data.academicYear || "";
+            el("coachName").value = data.coachName || "";
+            el("locationText").value = data.locationText || "";
+            el("tagline").value = data.tagline || "";
+
+            const logo = data.logoDataUrl || data.logoUrl || "";
+
+            if (bytesFromDataUrl(logo) > 320000) {
+                logoDataUrl = "";
+                setStatus("⚠️ Logo lama terlalu besar dan tidak dipakai. Upload ulang logo agar bisa tersimpan.", "warning");
+            } else {
+                logoDataUrl = logo;
+            }
+
+            renderPreview();
+            updateLogoSizeInfo();
+        }
+
+        function simpanLocal(data) {
+            localStorage.setItem("futsalpro_identity_" + currentUser.uid, JSON.stringify(data));
+            localStorage.setItem("futsalpro_identity", JSON.stringify(data));
+        }
+
+        function renderPreview() {
+            const teamName = clean(el("teamName").value) || "Nama Tim";
+            const schoolName = clean(el("schoolName").value) || "Nama Sekolah";
+            const academicYear = clean(el("academicYear").value) || "Tahun ajaran akan tampil di sini.";
+            const tagline = clean(el("tagline").value) || "Tagline / slogan akan tampil di sini.";
+            const coachName = clean(el("coachName").value) || "Pelatih / Admin";
+
+            el("previewTeamName").innerText = teamName;
+            el("previewSchoolName").innerText = schoolName;
+            el("previewAcademicYear").innerText = academicYear;
+            el("previewTagline").innerText = tagline;
+            el("previewCoachName").innerText = coachName;
+
+            const box = el("logoPreviewBox");
+
+            if (logoDataUrl) {
+                box.innerHTML = '<img src="' + logoDataUrl + '" alt="Logo">';
+            } else {
+                box.innerHTML = '<span style="color:#64748b;">Belum ada logo</span>';
+            }
+
+            updateLogoSizeInfo();
+        }
+
+        async function resizeImageFile(file) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    img.onload = function() {
+                        let maxSize = 220;
+                        let quality = 0.62;
+                        let finalDataUrl = "";
+
+                        for (let attempt = 0; attempt < 12; attempt++) {
+                            let width = img.width;
+                            let height = img.height;
+
+                            if (width > height && width > maxSize) {
+                                height = Math.round((height * maxSize) / width);
+                                width = maxSize;
+                            } else if (height > width && height > maxSize) {
+                                width = Math.round((width * maxSize) / height);
+                                height = maxSize;
+                            } else if (width === height && width > maxSize) {
+                                width = maxSize;
+                                height = maxSize;
+                            }
+
+                            const canvas = document.createElement("canvas");
+                            canvas.width = width;
+                            canvas.height = height;
+
+                            const ctx = canvas.getContext("2d");
+                            ctx.fillStyle = "#ffffff";
+                            ctx.fillRect(0, 0, width, height);
+                            ctx.drawImage(img, 0, 0, width, height);
+
+                            finalDataUrl = canvas.toDataURL("image/jpeg", quality);
+
+                            if (bytesFromDataUrl(finalDataUrl) <= 250000) {
+                                resolve(finalDataUrl);
+                                return;
+                            }
+
+                            if (quality > 0.35) {
+                                quality -= 0.08;
+                            } else {
+                                maxSize -= 25;
+                            }
+
+                            if (maxSize < 120) {
+                                break;
+                            }
+                        }
+
+                        if (bytesFromDataUrl(finalDataUrl) <= 320000) {
+                            resolve(finalDataUrl);
+                            return;
+                        }
+
+                        reject(new Error("Logo masih terlalu besar. Gunakan logo yang lebih sederhana atau ukuran file lebih kecil."));
+                    };
+
+                    img.onerror = function() {
+                        reject(new Error("File gambar tidak bisa dibaca."));
+                    };
+
+                    img.src = e.target.result;
+                };
+
+                reader.onerror = function() {
+                    reject(new Error("Gagal membaca file."));
+                };
+
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function previewLogo(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith("image/")) {
+                alert("File harus gambar.");
+                return;
+            }
+
+            if (file.size > 8 * 1024 * 1024) {
+                alert("Ukuran gambar terlalu besar. Maksimal 8 MB sebelum kompres.");
+                input.value = "";
+                return;
+            }
+
+            try {
+                setStatus("Memproses dan mengompres logo...", "info");
+
+                logoDataUrl = await resizeImageFile(file);
+
+                renderPreview();
+                setStatus("✅ Logo berhasil dikompres dan sudah aman. Klik Simpan Identitas.", "success");
+            } catch (error) {
+                alert(error.message);
+                setStatus("❌ " + error.message, "error");
+                input.value = "";
+            }
+        }
+
+        async function simpanIdentitas() {
+            try {
+                if (!currentUser) {
+                    alert("Anda belum login.");
+                    return;
+                }
+
+                if (bytesFromDataUrl(logoDataUrl) > 320000) {
+                    alert("Logo masih terlalu besar. Upload ulang logo yang lebih kecil.");
+                    setStatus("❌ Logo terlalu besar. Upload ulang logo.", "error");
+                    return;
+                }
+
+                setStatus("Menyimpan identitas ke Firestore...", "info");
+
+                const data = {
+                    teamName: clean(el("teamName").value),
+                    schoolName: clean(el("schoolName").value),
+                    academicYear: clean(el("academicYear").value),
+                    coachName: clean(el("coachName").value),
+                    locationText: clean(el("locationText").value),
+                    tagline: clean(el("tagline").value),
+
+                    logoDataUrl: logoDataUrl || "",
+                    logoUrl: "",
+                    logoPath: "",
+
+                    updatedAtLocal: new Date().toISOString(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                const ref = db
+                    .collection("users")
+                    .doc(currentUser.uid)
+                    .collection("settings")
+                    .doc("profile");
+
+                const old = await ref.get();
+
+                if (!old.exists) {
+                    data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                }
+
+                await ref.set(data, { merge: true });
+                simpanLocal(data);
+
+                setStatus("✅ Identitas berhasil disimpan.", "success");
+                alert("✅ Identitas berhasil disimpan.");
+                renderPreview();
+            } catch (error) {
+                console.error(error);
+                alert("Gagal simpan identitas: " + error.message);
+                setStatus("❌ Gagal simpan identitas: " + error.message, "error");
+            }
+        }
+
+        async function hapusLogo() {
+            if (!confirm("Hapus logo dari identitas?")) return;
+
+            try {
+                logoDataUrl = "";
+
+                await db
+                    .collection("users")
+                    .doc(currentUser.uid)
+                    .collection("settings")
+                    .doc("profile")
+                    .set({
+                        logoDataUrl: "",
+                        logoUrl: "",
+                        logoPath: "",
+                        updatedAtLocal: new Date().toISOString(),
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }, { merge: true });
+
+                const localRaw = localStorage.getItem("futsalpro_identity_" + currentUser.uid);
+                if (localRaw) {
+                    const localData = JSON.parse(localRaw);
+                    localData.logoDataUrl = "";
+                    localData.logoUrl = "";
+                    localData.logoPath = "";
+                    simpanLocal(localData);
+                }
+
+                renderPreview();
+                setStatus("✅ Logo berhasil dihapus.", "success");
+            } catch (error) {
+                alert("Gagal hapus logo: " + error.message);
+                setStatus("❌ Gagal hapus logo.", "error");
+            }
+        }
+
+        ["teamName", "schoolName", "academicYear", "coachName", "locationText", "tagline"].forEach(id => {
+            el(id).addEventListener("input", renderPreview);
+        });
+    </script>
+</body>
+</html>
